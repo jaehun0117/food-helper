@@ -94,6 +94,12 @@
   .tiles.auto .btn.weak { min-height: 0; font-size: 24px; }
   .tiles.auto.lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
   .tiles.auto.c3.lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
+  /* 버튼 셋 + 주 버튼: 주 버튼은 위에 넓게, 나머지 둘은 아래에 나란히 */
+  .tiles.auto.top3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .tiles.auto.top3 .btn { font-size: 26px; min-height: 150px; padding: 12px 8px; }
+  .tiles.auto.top3 .btn svg.pic { width: 58px; height: 58px; }
+  .tiles.auto.top3 > .btn:first-child { grid-column: 1 / -1; flex-direction: row; min-height: 112px; font-size: 32px; }
+  .tiles.auto.top3 > .btn:first-child svg.pic { width: 60px; height: 60px; }
   .tiles .btn { overflow-wrap: normal; }   /* 단어 중간에서 끊지 않음 */
 
   /* 멈춤 카드: 알레르기·위급 */
@@ -1612,9 +1618,11 @@ function groupTiles(root) {   // 이어진 버튼 2개 이상 → 정사각 타�
     if (run.length >= 2) {
       // 주 버튼(파랑 또는 큰 버튼)은 맨 오른쪽에 넓게, 나머지는 덜 쓰는 것일수록 왼쪽으로 (화면에 적힌 순서의 반대)
       const pi = run.findIndex(b => b.matches('.pri, .ok')) >= 0 ? run.findIndex(b => b.matches('.pri, .ok')) : run.findIndex(b => b.matches('.big'));
-      const items = pi < 0 ? run : run.filter((_, i) => i !== pi).reverse().concat(run[pi]);
+      const rest = pi < 0 ? run : run.filter((_, i) => i !== pi).reverse();
+      // 셋이면 주 버튼을 위에 넓게(맨 앞), 둘이면 오른쪽에 넓게(맨 뒤)
+      const items = pi < 0 ? run : run.length === 3 ? [run[pi]].concat(rest) : rest.concat(run[pi]);
       const box = document.createElement('div');
-      box.className = 'tiles auto' + (items.length === 3 ? ' c3' : '') + (pi >= 0 && items.length <= 3 ? ' lead' : '');
+      box.className = 'tiles auto' + (pi >= 0 && items.length === 3 ? ' top3' : items.length === 3 ? ' c3' : '') + (pi >= 0 && items.length === 2 ? ' lead' : '');
       run[0].before(box);
       items.forEach(b => box.appendChild(b));
     }
@@ -2142,7 +2150,7 @@ const SCREENS = {
       html: `${mealHead(c)}<h1>${onTime ? `${name} 드실 시간이에요.<br>드셨어요?` : `${name} 드셨어요?`}</h1>
         <button class="btn ok" data-act="mealQuick">✅ 먹었어요</button>
         <button class="btn food" data-act="mealVoice">🎤 드신 것 말하기</button>
-        ${closed ? '<button class="btn" data-act="mealNo">🙅 안 먹었어요</button>' : '<button class="btn" data-act="mealLater">⏰ 아직</button>'}
+        ${closed ? '<button class="btn" data-act="mealNo">🙅 안 먹었어요</button>' : '<button class="btn" data-act="mealLater">⏰ 아직이에요</button>'}
         <p class="note">“된장국에 밥 먹었어”처럼 말씀하시면 기록해 둘게요.${closed ? '' : ' 안 드셨으면 “안 먹었어”라고 말씀하셔도 돼요.'}</p>`,
       say: `${onTime ? name + ' 드실 시간이에요. ' : ''}${name} 드셨어요? 먹었어요를 누르시거나, 드신 것을 말씀해 주세요.`
     };
