@@ -492,6 +492,8 @@ function readShop() {
   d.orderFlow = d.orderFlow.slice().sort((a, b) => a.afterSec - b.afterSec);
   if (!Array.isArray(d.payments) || !d.payments.length) d.payments = [{ id: 'card_on_delivery', label: '만나서 카드결제' }, { id: 'cash_on_delivery', label: '만나서 현금결제' }];
   if (!d.demoCustomer || typeof d.demoCustomer !== 'object') d.demoCustomer = { name: '사용자', address: '주소 정보 없음', phone: '' };
+  // 예전 저장값(v1)은 시연 고객이 '홍길동' → 배달앱을 열기 전이라도 화면에는 새 이름으로 보여 줌 (저장값은 건드리지 않음)
+  if (!(Number(d.version) >= 2) && d.demoCustomer.name === '홍길동') d.demoCustomer.name = '김귀남';
   return d;
 }
 function setShop(d) {

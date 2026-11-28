@@ -596,6 +596,7 @@ function toast(msg) {
 }
 
 /* ---------- 대상자 데이터 ---------- */
+const DEMO_NAME = '김귀남';   // 이 브라우저의 이리온나 사용자(시연 대상자) — delivery.html의 demoCustomer.name과 같게
 function realPerson() {
   const shop = lsJSON('shopData', null), okShop = shop && Array.isArray(shop.menus) ? shop : null;
   let p = lsJSON('helperProfile', null);
@@ -614,8 +615,11 @@ function realPerson() {
   const answers = (st && Array.isArray(st.answers) ? st.answers : []).filter(a => a && ANSWER_KO[a.answer] && toTime(a.at) !== undefined).map(a => ({ at: toTime(a.at), answer: a.answer }));
   const orders = lsJSON('orders', []);
   const cust = (okShop && okShop.demoCustomer) || {};
-  const dong = (/(\S+동)/.exec(str(cust.address)) || [])[1] || '';
-  return { id: 'real', real: true, name: str(cust.name) || '앱 사용자', age: null, dong, profile: p, log, orders: Array.isArray(orders) ? orders : [], shop: okShop, answers };
+  const dong = (/(\S+동)/.exec(str(cust.address)) || [])[1] || '행복동';
+  // 시연 대상자 이름 — 배달앱 저장값이 없거나 예전 버전(v1, '홍길동')이어도 김귀남으로 보여 줌 (읽기만 하고 저장값은 안 바꿈)
+  const oldSeed = !okShop || !(Number(okShop.version) >= 2) && str(cust.name) === '홍길동';
+  const name = oldSeed ? DEMO_NAME : str(cust.name) || DEMO_NAME;
+  return { id: 'real', real: true, name, age: null, dong, profile: p, log, orders: Array.isArray(orders) ? orders : [], shop: okShop, answers };
 }
 // 가상 대상자 3명 — 오늘 날짜를 기준으로 2주 기록을 그때그때 만듦 (시연 중에 상태가 흔들리지 않게 정해진 규칙으로)
 const VIRTUAL = [
