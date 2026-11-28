@@ -171,7 +171,7 @@
   </div>
 </header>
 <main class="wrap">
-  <p class="notice">시연용 화면이에요. 기관 이름과 대상자 3명은 가상이고, <b>홍길동 님은 이 브라우저에 저장된 주문 도우미 기록</b>을 그대로 읽어요. 도우미와 같은 기기·같은 브라우저에서 열어야 연동돼요. 실제 서비스에는 본인 동의, 담당 공무원 인증, 열람 기록이 필요해요.</p>
+  <p class="notice">시연용 화면이에요. 기관 이름과 대상자 3명은 가상이고, <b>김귀남 님은 이 브라우저에 저장된 이리온나(주문 도우미) 기록</b>을 그대로 읽어요. 이리온나와 같은 기기·같은 브라우저에서 열어야 연동돼요. 실제 서비스에는 본인 동의, 담당 공무원 인증, 열람 기록이 필요해요.</p>
   <section class="kpis" id="kpis" aria-label="요약"></section>
   <div class="cols">
     <section class="panel" aria-labelledby="listTitle">
@@ -183,7 +183,7 @@
   </div>
 </main>
 <footer class="wrap foot">
-  <p>이 화면은 기록을 읽기만 하고 바꾸지 않아요. · <a href="index.html">주문 도우미</a> · <a href="delivery.html">우리동네배달(가상)</a></p>
+  <p>이 화면은 기록을 읽기만 하고 바꾸지 않아요. · <a href="index.html">이리온나</a> · <a href="delivery.html">우리동네배달(가상)</a></p>
 </footer>
 <div class="tip" id="tip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -192,7 +192,7 @@
 'use strict';
 /* ==================================================================
    어르신 식생활 모니터링 (welfare.html) — 복지 담당자 화면 시연용
-   · 대상자 4명: 홍길동 = 이 브라우저의 주문 도우미 기록(localStorage) · 나머지 3명 = 코드로 만든 가상 기록
+   · 대상자 4명: 김귀남 = 이 브라우저의 이리온나 기록(localStorage) · 나머지 3명 = 코드로 만든 가상 기록
    · 읽기만 함: localStorage에 아무것도 쓰지 않음
    · 위험 신호 규칙은 index.html과 같은 코드 (아래 '옮긴 코드'는 tools/build_welfare.py가 index.html에서 그대로 복사)
    · 도우미에서 기록이 바뀌면 storage 이벤트 + 5초마다 다시 읽기로 바로 반영
@@ -708,7 +708,7 @@ const CELL = {
   ate: ['✓', '먹음', 'c-ate'], order: ['🛵', '배달로 먹음', 'c-order'], skip: ['✕', '안 먹음', 'c-skip'], none: ['?', '기록 없음', 'c-none'],
   open: ['…', '지금 끼니', 'c-open'], future: ['', '아직', 'c-future'], before: ['–', '기록 시작 전', 'c-before']
 };
-const SRC = { voice: '말로 기록', text: '글로 기록', button: '버튼 기록', helper: '도우미 주문', app: '앱 주문' };
+const SRC = { voice: '말로 기록', text: '글로 기록', button: '버튼 기록', helper: '이리온나 주문', app: '앱 주문' };
 const COLOR = { prev: '#a9cdeb', cur: '#2f95dc' };
 function barPath(x, y, w, h) {   // 위쪽만 둥근 막대 (바닥은 각지게)
   const r = Math.min(4, h, w / 2);
@@ -739,7 +739,7 @@ function cardHTML(r) {
     ? `<span class="pc-num"><b>${r.cur}</b>끼 · 어제까지 7일</span>${deltaHTML(r)}`
     : `<span class="pc-num">${r.since ? '기록 시작 ' + esc(fmtDay(r.since)) + ' · ' : ''}<b>${r.recorded}</b>끼</span>`;
   const sigLine = r.sig.length ? esc(r.sig[0].text) + (r.sig.length > 1 ? ` 외 ${r.sig.length - 1}가지` : '')
-    : r.status === 'setup' ? '주문 도우미 첫 설정 전이에요' : '살펴볼 점이 없어요';
+    : r.status === 'setup' ? '이리온나 첫 설정 전이에요' : '살펴볼 점이 없어요';
   return `<li><button class="pcard s-${r.status}${p.real && Date.now() < state.flashUntil ? ' changed' : ''}" data-id="${esc(p.id)}" aria-pressed="${state.sel === p.id}">
     <span class="pc-top"><span class="pc-name">${esc(p.name)}</span><span class="pc-meta">${esc([p.age ? p.age + '세' : '', p.dong, p.real ? '앱 연동' : '가상'].filter(Boolean).join(' · '))}</span>
       <span class="badges">${isNew(r) ? '<span class="badge b-new">방금 바뀜</span>' : ''}<span class="badge ${st.cls}">${st.icon} ${st.label}</span></span></span>
@@ -814,7 +814,7 @@ function detailHTML(r) {
   const p = r.person, st = STATUS[r.status];
   const cond = r.needTags.concat(r.allergyN ? [`알레르기 ${r.allergyN}가지 거름`] : []);
   return `<div class="d-head"><h2>${esc(p.name)} 님</h2>${isNew(r) ? '<span class="badge b-new">방금 바뀜</span>' : ''}<span class="badge ${st.cls}">${st.icon} ${st.label}</span></div>
-    <p class="d-meta">${esc([p.age ? p.age + '세' : '', p.dong, p.real ? '주문 도우미 앱 연동 (이 브라우저의 기록)' : '가상 대상자', r.since ? '기록 시작 ' + fmtDay(r.since) : ''].filter(Boolean).join(' · '))}</p>
+    <p class="d-meta">${esc([p.age ? p.age + '세' : '', p.dong, p.real ? '이리온나 앱 연동 (이 브라우저의 기록)' : '가상 대상자', r.since ? '기록 시작 ' + fmtDay(r.since) : ''].filter(Boolean).join(' · '))}</p>
     <p class="d-cond"><b>식단 조건</b>${esc(cond.length ? cond.join(' · ') : '따로 없음')}</p>
     <h3>살펴볼 점 <small>${r.sig.length}가지</small></h3>
     ${r.sig.length ? `<ul class="sigs">${r.sig.map(s => `<li><span class="badge ${STATUS[s.level].cls}">${STATUS[s.level].icon} ${LEVEL[s.level].label}</span><span>${esc(s.report)}</span></li>`).join('')}</ul>`

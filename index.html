@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:,">
-<title>주문 도우미</title>
+<title>이리온나</title>
 <style>
   /* 디자인: 은행 앱 '쉬운 화면'처럼 밝은 바탕 + 흰 카드 + 단순한 그림(픽토그램) + 크고 굵은 글자
      진한 색은 중요한 곳에만: 파랑 = 진행(주 버튼) · 빨강 = 위험 · 노랑 = 주의
@@ -206,7 +206,7 @@
 <script>
 'use strict';
 /* ==================================================================
-   주문 도우미 (index.html) — 노인 사용자를 위한 건강 맞춤 배달 주문 도우미 (시연용)
+   이리온나 (index.html, 주문 도우미) — 노인 사용자를 위한 건강 맞춤 배달 주문 도우미 (시연용)
    한 파일 · 외부 라이브러리/서버 없음 · 코드에 API 키 없음
    ------------------------------------------------------------------
    ■ 저장 위치
@@ -1296,9 +1296,9 @@ function openCheckIn(now) {
 }
 // 화면이 열려 있을 때 15초마다: 처음 화면에 있으면 밥때 질문이나 안부 확인을 먼저 띄움
 function mealTick(force) {
-  if (!H.data || !H.profile) { document.title = '주문 도우미'; return; }
+  if (!H.data || !H.profile) { document.title = '이리온나'; return; }
   const now = Date.now(), due = mealDue(now);
-  document.title = due ? `🍚 ${SLOT_KO[due.slot]} 드셨어요? · 주문 도우미` : '주문 도우미';
+  document.title = due ? `🍚 ${SLOT_KO[due.slot]} 드셨어요? · 이리온나` : '이리온나';
   if (curName() === 'home' && (due ? askKey(due) : '') !== H.homeDue) render(false);   // 끼니가 바뀌면 처음 화면 버튼도 바꿈
   if (curName() !== 'home' || !$('#modal').hidden || H.busy || (isQuiet(now) && !force)) return;
   if (due && canAsk(due, now)) { markAsked(due, now); go('mealAsk:' + due.dk + '.' + due.slot); return; }
@@ -1396,7 +1396,7 @@ function clearMeals() {
 function reportText(rows) {
   rows = rows || mealRows();
   const now = Date.now(), name = H.data.demoCustomer.name || '사용자';
-  const L = [`[주문 도우미] ${name} 님 최근 7일 식사 기록 (${fmtDate(now)} 기준)`];
+  const L = [`[이리온나] ${name} 님 최근 7일 식사 기록 (${fmtDate(now)} 기준)`];
   const c = { ate: 0, skip: 0, none: 0, said: 0, button: 0, order: 0 };
   let lastE = null;
   mealDays(7, now).forEach(d => SLOTS.forEach(s => {
@@ -1438,7 +1438,7 @@ const CELL = {
   ate: ['✅', '먹음'], order: ['🛵', '배달로 먹음'], skip: ['🙅', '안 먹음'], none: ['❓', '기록 없음'],
   open: ['⏳', '아직'], future: ['·', '아직'], before: ['–', '기록 시작 전']
 };
-const SRC_LABEL = { voice: '🎤 말로', text: '⌨️ 글로', button: '✅ 버튼', helper: '🛵 도우미 주문', app: '🛵 앱 주문' };
+const SRC_LABEL = { voice: '🎤 말로', text: '⌨️ 글로', button: '✅ 버튼', helper: '🛵 이리온나 주문', app: '🛵 앱 주문' };
 function weekTable(days) {
   const cell = c => {
     const k = c.status === 'ate' && c.entries.some(e => e.kind === 'order' && e.ate) ? 'order' : c.status;
@@ -1701,7 +1701,7 @@ function render(speakIt) {
 }
 function renderTop() {
   const on = aiOn();
-  $('#top').innerHTML = `<span class="ttl">주문 도우미</span>
+  $('#top').innerHTML = `<span class="ttl">이리온나</span>
     <button class="mode ${on ? 'on' : 'off'}" data-act="aiSettings" aria-label="${on ? 'AI 연결됨' : '데모 모드'}. 누르면 AI 연결 설정">${on ? 'AI 연결됨' : '데모 모드'}</button>`;
 }
 function renderBottom(s) {
@@ -1810,7 +1810,7 @@ const SCREENS = {
       <p class="lead">건강에 맞춰 골라 드려요.</p>
       <div class="alert info">ℹ️ <b>의료 조언이 아니에요.</b> 식사는 의료진 안내를 먼저 따라 주세요.</div>
       <button class="btn pri big" data-act="startSetup">▶ 시작하기</button>`,
-    say: '안녕하세요. 드시고 싶은 음식을 말씀하시면, 건강에 맞춰 메뉴를 골라 주문까지 도와드려요. 이 도우미는 의료 조언이 아니에요. 시작하기를 눌러 주세요.',
+    say: '안녕하세요. 드시고 싶은 음식을 말씀하시면, 건강에 맞춰 메뉴를 골라 주문까지 도와드려요. 이리온나는 의료 조언이 아니에요. 시작하기를 눌러 주세요.',
     back: false
   }),
 
@@ -2337,7 +2337,7 @@ const SCREENS = {
       html: `<h1>기록·동의 관리</h1>
         <button class="btn" data-act="guardianToggle">👪 ${g ? '보호자 공유 끄기' : '보호자 공유 켜기'}</button>
         <button class="btn" data-act="healthToggle">🩺 ${h ? '건강정보 동의 거두기 (지우기)' : '건강정보 동의하기'}</button>
-        <button class="btn bad" data-act="wipeAll">🗑 도우미 기록 모두 지우기</button>
+        <button class="btn bad" data-act="wipeAll">🗑 이리온나 기록 모두 지우기</button>
         <p class="note">주문 내역은 배달앱의 ‘마이 → 시연 데이터 초기화’에서 지울 수 있어요.</p>`,
       say: '기록과 동의 관리예요.'
     };
@@ -2474,7 +2474,7 @@ const ACT = {
     if (!healthOn()) { ACT.redoHealth(); return; }
     ask({
       title: '건강정보 동의를 거둘까요?',
-      text: '질환·씹기·알레르기 정보와 도우미의 판단 기록을 지워요. 그다음부터는 일반 추천만 해요.',
+      text: '질환·씹기·알레르기 정보와 이리온나의 판단 기록을 지워요. 그다음부터는 일반 추천만 해요.',
       yes: '네, 지울게요', no: '아니요', danger: true,
       onYes: () => {
         const p = H.profile;
@@ -2488,13 +2488,13 @@ const ACT = {
     });
   },
   wipeAll: () => ask({
-    title: '도우미 기록을 모두 지울까요?',
+    title: '이리온나 기록을 모두 지울까요?',
     text: '동의, 건강정보, 보호자 연락처, 판단 기록, 식사 기록, 이 탭의 AI 키를 지우고 처음부터 시작해요. 주문 내역은 지우지 않아요.',
     yes: '모두 지우기', no: '아니요', danger: true,
     onYes: () => {
       LS.del(KEY.profile); LS.del(KEY.log); LS.del(KEY.meals); LS.del(KEY.mealState); SS.del(KEY.apiKey);
       H.profile = null; H.ai = { state: 'none', msg: '' };
-      toast('도우미 기록을 모두 지웠어요');
+      toast('이리온나 기록을 모두 지웠어요');
       go('start', { reset: true });
     }
   }),

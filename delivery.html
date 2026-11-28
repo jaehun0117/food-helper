@@ -267,7 +267,7 @@
 <div id="app">
   <header id="topbar">
     <span class="logo">🛵 우리동네배달<small>(가상)</small></span>
-    <a class="helper-btn" href="index.html" target="_top" data-guide="go-helper">🤝 도우미로 주문하기</a>
+    <a class="helper-btn" href="index.html" target="_top" data-guide="go-helper">🤝 이리온나로 주문하기</a>
   </header>
   <div id="warn" hidden></div>
   <main id="main"><noscript><p class="empty">이 페이지는 자바스크립트가 필요해요.</p></noscript></main>
@@ -314,7 +314,7 @@
 const KEY_SHOP = 'shopData';
 const KEY_ORDERS = 'orders';
 const KEY_BROKEN = 'orders_broken';
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;   // 2: 시연 고객 이름 홍길동 → 김귀남 (저장된 가게 정보만 새로 씀, 주문은 그대로)
 
 /* ---------- 1. 시드 데이터 (shopData) ---------- */
 function seedData() {
@@ -322,7 +322,7 @@ function seedData() {
     version: SEED_VERSION,
     appName: '우리동네배달(가상)',
     notice: '가게·메뉴·가격·영양정보·쿠폰은 모두 시연용 가상 데이터입니다.',
-    demoCustomer: { name: '홍길동', address: '가상시 행복동 12-3', phone: '010-0000-0000' },
+    demoCustomer: { name: '김귀남', address: '가상시 행복동 12-3', phone: '010-0000-0000' },
 
     categories: [
       { id: 'chinese', name: '중식', icon: '🥡' },
@@ -983,11 +983,11 @@ function vOrder() {
   const h = o.helper && (o.helper.said || o.helper.note) ? o.helper : null;
   return `${vhead('주문 상세')}
   <div class="box">
-    <div class="o-top">${o.source === 'helper' ? '<span class="bdg helper">🤝 도우미 주문</span>' : '<span class="bdg">앱 주문</span>'}<span class="mute">주문번호 ${esc(orderNo(o))}</span></div>
+    <div class="o-top">${o.source === 'helper' ? '<span class="bdg helper">🤝 이리온나 주문</span>' : '<span class="bdg">앱 주문</span>'}<span class="mute">주문번호 ${esc(orderNo(o))}</span></div>
     <div class="o-shop">${esc(o.shopName)}</div>
     <div data-prog="${esc(o.id)}">${progHTML(o)}</div>
     <button class="btn2 next" data-act="next" data-v="${esc(o.id)}" data-next="${esc(o.id)}" data-guide="next-step:${esc(o.id)}"${done ? ' hidden' : ''}>다음 단계로 넘기기 ▶ <small class="mute">(시연용)</small></button>
-    ${h ? `<div class="hnote">🤝 도우미 메모 · ${h.said ? `“${esc(h.said)}”` : ''}${h.said && h.note ? ' → ' : ''}${esc(h.note)}</div>` : ''}
+    ${h ? `<div class="hnote">🤝 이리온나 메모 · ${h.said ? `“${esc(h.said)}”` : ''}${h.said && h.note ? ' → ' : ''}${esc(h.note)}</div>` : ''}
   </div>
   <div class="box"><h3>주문 메뉴</h3>
     ${o.items.map(it => `<div class="sum"><span>${esc(it.name)} × ${it.qty}</span><span>${won(it.price * it.qty)}</span></div>`).join('')}
@@ -1011,7 +1011,7 @@ function orderCardHTML(o) {
   const cur = orderStatus(o, S.data.orderFlow), first = o.items[0], more = o.items.length - 1;
   return `<div class="ocard${o.source === 'helper' ? ' helper' : ''}" data-guide="order:${esc(o.id)}">
     <button class="ocard-main" data-act="go" data-v="#/order/${esc(encodeURIComponent(o.id))}">
-      <span class="oc-top"><span class="mute">${esc(fmtDate(o.createdAt))}</span><span class="st ${esc(cur.key)}" data-st="${esc(o.id)}">${esc(cur.label)}</span>${o.source === 'helper' ? '<span class="bdg helper">🤝 도우미 주문</span>' : ''}</span>
+      <span class="oc-top"><span class="mute">${esc(fmtDate(o.createdAt))}</span><span class="st ${esc(cur.key)}" data-st="${esc(o.id)}">${esc(cur.label)}</span>${o.source === 'helper' ? '<span class="bdg helper">🤝 이리온나 주문</span>' : ''}</span>
       <span class="oc-shop">${esc(o.shopName)} ›</span>
       <span class="oc-items">${esc(first.name)} ${first.qty}개${more > 0 ? ` 외 ${more}개` : ''}</span>
       <span class="oc-sum">${won(o.total)} · ${esc(payLabel(o.payment))}</span>
@@ -1024,11 +1024,11 @@ function vOrders() {
   const all = getOrders();
   const list = all.filter(o => S.ordFilter === 'all' || o.source === S.ordFilter);
   const nApp = all.filter(o => o.source === 'app').length, nHelp = all.length - nApp;
-  const tabs = [['all', `전체 ${all.length}`], ['app', `앱 주문 ${nApp}`], ['helper', `🤝 도우미 주문 ${nHelp}`]];
+  const tabs = [['all', `전체 ${all.length}`], ['app', `앱 주문 ${nApp}`], ['helper', `🤝 이리온나 주문 ${nHelp}`]];
   return `<div class="ptitle">주문내역</div>
   <div class="chips">${tabs.map(([k, t]) => `<button class="chip${S.ordFilter === k ? ' on' : ''}" data-act="ordFilter" data-v="${k}">${t}</button>`).join('')}</div>
   ${S.badOrders ? `<p class="warnline">형식이 맞지 않는 주문 ${S.badOrders}건은 표시하지 않았어요 (필수: id, createdAt, shopId, items)</p>` : ''}
-  ${list.length ? list.map(orderCardHTML).join('') : `<div class="empty">🧾<br>${S.ordFilter === 'helper' ? '도우미로 주문한 내역이 없어요' : '주문 내역이 없어요'}</div>`}
+  ${list.length ? list.map(orderCardHTML).join('') : `<div class="empty">🧾<br>${S.ordFilter === 'helper' ? '이리온나로 주문한 내역이 없어요' : '주문 내역이 없어요'}</div>`}
   <p class="legal pad">주문 상태는 주문 시각부터 지난 시간으로 계산돼요 (시연용으로 약 ${Math.round((S.data.orderFlow[S.data.orderFlow.length - 1].afterSec || 0) / 60)}분).</p>`;
 }
 
@@ -1042,10 +1042,10 @@ function vMy() {
   ${S.showMyCoupons ? `<div class="box"><h3>쿠폰함</h3>${cps.length ? cps.map(c => { const s = c.shopId ? shopById(c.shopId) : null; return `<div class="sum"><span>${esc(c.title)} <span class="mute">· ${s ? esc(s.name) : '전체 가게'} · ${won(c.minOrder)} 이상</span></span><span>${couponState(c) === 'used' ? '사용 완료' : '사용 가능'}</span></div>`; }).join('') : '<p class="mute">받은 쿠폰이 없어요. 홈 화면에서 쿠폰을 받아 보세요.</p>'}</div>` : ''}
   <div class="mylist">${items.map(t => `<button data-act="toast" data-msg="${esc(`시연용 앱이라 '${t}' 화면은 준비 중이에요`)}">${t} <span class="mute">›</span></button>`).join('')}</div>
   <div class="box"><h3>🧪 시연 도구</h3>
-    <p class="mute">shopData v${esc(d.version)} · 가게 ${d.shops.length}곳 · 메뉴 ${d.menus.length}개 · 주문 ${all.length}건 (앱 ${all.length - nHelp} · 도우미 ${nHelp})</p>
-    <p class="mute">저장소: ${store.ok ? 'localStorage 사용 중 (같은 주소의 도우미와 공유)' : '사용할 수 없음 — 주문이 도우미와 공유되지 않아요'}</p>
+    <p class="mute">shopData v${esc(d.version)} · 가게 ${d.shops.length}곳 · 메뉴 ${d.menus.length}개 · 주문 ${all.length}건 (앱 ${all.length - nHelp} · 이리온나 ${nHelp})</p>
+    <p class="mute">저장소: ${store.ok ? 'localStorage 사용 중 (같은 주소의 이리온나와 공유)' : '사용할 수 없음 — 주문이 이리온나와 공유되지 않아요'}</p>
     <button class="btn2 danger" data-act="reset" data-guide="demo-reset" style="margin-top:8px">시연 데이터 초기화</button>
-    <p class="legal">주문 내역(도우미 주문 포함)을 지우고 가게·메뉴 데이터를 처음 상태로 다시 저장해요.</p>
+    <p class="legal">주문 내역(이리온나 주문 포함)을 지우고 가게·메뉴 데이터를 처음 상태로 다시 저장해요.</p>
   </div>
   ${footerHTML()}`;
 }
@@ -1264,7 +1264,7 @@ function reorder(id) {
 function resetDemo() {
   confirmBox({
     title: '시연 데이터를 초기화할까요?',
-    msg: '주문 내역(도우미 주문 포함)이 모두 지워지고, 가게·메뉴 데이터를 처음 상태로 다시 저장해요. 되돌릴 수 없어요.',
+    msg: '주문 내역(이리온나 주문 포함)이 모두 지워지고, 가게·메뉴 데이터를 처음 상태로 다시 저장해요. 되돌릴 수 없어요.',
     ok: '초기화', danger: true,
     onOk: () => {
       store.remove(KEY_ORDERS); store.remove(KEY_BROKEN);
@@ -1367,7 +1367,7 @@ window.addEventListener('storage', e => {
   const list = getOrders();
   const fresh = list.filter(o => !knownIds.has(o.id) && o.source === 'helper');
   list.forEach(o => knownIds.add(o.id));
-  if (fresh.length) toast(`🤝 도우미 주문이 들어왔어요 · ${fresh[0].shopName}`);
+  if (fresh.length) toast(`🤝 이리온나 주문이 들어왔어요 · ${fresh[0].shopName}`);
   if (['home', 'orders', 'order', 'my', 'zzim'].includes(S.view)) render(); else tick();
 });
 
@@ -1378,7 +1378,7 @@ function refreshFromStorage() {
   const list = getOrders();
   const fresh = list.filter(o => !knownIds.has(o.id) && o.source === 'helper');
   list.forEach(o => knownIds.add(o.id));
-  if (fresh.length) toast(`🤝 도우미 주문이 들어왔어요 · ${fresh[0].shopName}`);
+  if (fresh.length) toast(`🤝 이리온나 주문이 들어왔어요 · ${fresh[0].shopName}`);
   if (['cart', 'checkout'].includes(S.view)) tick(); else render();
 }
 window.addEventListener('pageshow', e => { if (e.persisted) refreshFromStorage(); });
@@ -1391,7 +1391,7 @@ function init() {
   if (!store.ok) {
     const w = $('#warn');
     w.hidden = false;
-    w.textContent = '⚠️ 이 브라우저에서는 저장소(localStorage)를 쓸 수 없어요. 주문이 도우미와 공유되지 않고, 새로고침하면 사라져요.';
+    w.textContent = '⚠️ 이 브라우저에서는 저장소(localStorage)를 쓸 수 없어요. 주문이 이리온나와 공유되지 않고, 새로고침하면 사라져요.';
   }
   getOrders().forEach(o => knownIds.add(o.id));
   const st = history.state && typeof history.state.wd === 'number' ? history.state : { wd: 0 };
