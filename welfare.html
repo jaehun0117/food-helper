@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<title>어르신 식생활 모니터링 · 시연용</title>
+<style>
+  :root {
+    --sky-25: #f5fafe; --sky-50: #eaf5fd; --sky-100: #d6ecfb; --sky-300: #a9cdeb; --sky-500: #2f95dc; --sky-700: #0b5e9e; --sky-900: #0a3d66;
+    --leaf-50: #f1f8ea; --leaf-100: #ddf0cc; --leaf-400: #8cc152; --leaf-600: #5a9a2a; --leaf-800: #2f5f14;
+    --ink: #1b2733; --sub: #52606d; --line: #dce5ee; --soft-line: #edf2f7; --axis: #c2ccd6; --bg: #f6f9fc; --white: #ffffff;
+    --red: #b42318; --red-50: #fdecec; --red-line: #f1a9a3; --amber: #7a4a00; --amber-50: #fff4d6; --amber-line: #e8b04a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; font-size: 16px; line-height: 1.55; color: var(--ink); background: var(--bg); word-break: keep-all; overflow-wrap: anywhere; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--sky-700); }
+  :focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* 머리 */
+  .top { background: var(--white); border-bottom: 1px solid var(--line); position: relative; }
+  .top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--sky-500), var(--leaf-400)); }
+  .top .wrap { display: flex; align-items: center; gap: 12px 16px; padding-top: 18px; padding-bottom: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px; }
+  .mark { width: 44px; height: 44px; flex: 0 0 auto; }
+  .org { font-size: 14px; color: var(--sub); font-weight: 600; }
+  h1 { font-size: 22px; font-weight: 800; color: var(--sky-900); line-height: 1.3; }
+  .demo-tag { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--leaf-800); background: var(--leaf-50); border: 1px solid var(--leaf-400); vertical-align: middle; }
+  .live { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); background: var(--sky-25); border: 1px solid var(--sky-100); border-radius: 999px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
+  .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf-600); box-shadow: 0 0 0 3px var(--leaf-100); }
+  .live.pulse .dot { animation: pulse 1.2s ease-out 2; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(90, 154, 42, .55); } 100% { box-shadow: 0 0 0 12px rgba(90, 154, 42, 0); } }
+  .notice { margin-top: 16px; background: var(--sky-50); border: 1px solid var(--sky-100); border-left: 4px solid var(--sky-500); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--sky-900); }
+
+  /* 요약 칸 */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+  .kpi { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--sky-100); border-radius: 12px; padding: 12px 16px; }
+  .kpi.k-help.on { border-top-color: var(--red); }
+  .kpi.k-check.on { border-top-color: var(--red-line); }
+  .kpi.k-caution.on { border-top-color: var(--amber-line); }
+  .kpi .lb { font-size: 14px; color: var(--sub); font-weight: 700; }
+  .kpi .val { font-size: 32px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+  .kpi .val small { font-size: 16px; font-weight: 600; color: var(--sub); margin-left: 2px; }
+  .kpi .sub { font-size: 13px; color: var(--sub); }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* 본문 두 칸 */
+  .cols { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+  .panel > h2 { font-size: 18px; font-weight: 800; color: var(--sky-900); margin-bottom: 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .panel > h2 small, .detail h3 small { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .hint { font-size: 13px; color: var(--sub); margin-top: 10px; }
+
+  /* 대상자 카드 */
+  .people { list-style: none; display: grid; gap: 10px; }
+  .pcard { width: 100%; text-align: left; background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; }
+  .pcard:hover { background: var(--sky-25); }
+  .pcard[aria-pressed="true"] { border-color: var(--sky-500); border-left-width: 6px; box-shadow: 0 0 0 2px var(--sky-100); }
+  .pcard.s-help, .pcard.s-check { border-left-color: var(--red); }
+  .pcard.s-caution { border-left-color: var(--amber-line); }
+  .pcard.s-info { border-left-color: var(--sky-300); }
+  .pcard.s-ok { border-left-color: var(--leaf-400); }
+  .pcard.changed { animation: glow 1.4s ease-in-out 3; }
+  @keyframes glow { 0%, 100% { background: var(--white); } 50% { background: #fff1c9; } }
+  @media (prefers-reduced-motion: reduce) { .pcard.changed, .live.pulse .dot { animation: none; } }
+  .pc-top { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .pc-name { font-size: 18px; font-weight: 800; }
+  .pc-meta { font-size: 13px; color: var(--sub); }
+  .badges { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+  .pc-mid { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
+  .pc-num { font-size: 13px; color: var(--sub); }
+  .pc-num b { font-size: 24px; color: var(--ink); font-weight: 700; margin-right: 1px; }
+  .spark { margin-left: auto; display: block; }
+  .pc-sig { font-size: 14px; }
+  .pc-foot { font-size: 13px; color: var(--sub); }
+  .delta { font-size: 13px; font-weight: 700; }
+  .delta.down { color: var(--red); }
+  .delta.up { color: var(--leaf-800); }
+  .delta.flat { color: var(--sub); }
+
+  /* 상태 표시 (늘 아이콘 + 글자) */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .b-help { background: var(--red); border-color: var(--red); color: #fff; }
+  .b-check { background: var(--red-50); border-color: var(--red-line); color: var(--red); }
+  .b-caution { background: var(--amber-50); border-color: var(--amber-line); color: var(--amber); }
+  .b-info { background: var(--sky-50); border-color: var(--sky-300); color: var(--sky-700); }
+  .b-ok { background: var(--leaf-50); border-color: var(--leaf-400); color: var(--leaf-800); }
+  .b-setup { background: #f1f3f5; border-color: #cbd3da; color: var(--sub); }
+  .b-new { background: #fff1c9; border-color: var(--amber-line); color: var(--amber); }
+
+  /* 상세 */
+  .d-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .d-head h2 { font-size: 22px; font-weight: 800; color: var(--ink); margin-right: 4px; }
+  .d-meta { color: var(--sub); font-size: 14px; margin: 2px 0 10px; }
+  .d-cond { font-size: 14px; background: var(--leaf-50); border: 1px solid var(--leaf-100); border-radius: 10px; padding: 8px 12px; }
+  .d-cond b { color: var(--leaf-800); margin-right: 6px; }
+  .detail h3 { font-size: 16px; font-weight: 800; color: var(--sky-900); margin: 20px 0 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .sigs, .answers, .recent { list-style: none; }
+  .sigs { display: grid; gap: 8px; }
+  .sigs li { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+  .sigs li .badge { flex: 0 0 auto; margin-top: 1px; }
+  .none { color: var(--sub); font-size: 14px; background: var(--sky-25); border-radius: 10px; padding: 8px 12px; }
+  .none.good { background: var(--leaf-50); color: var(--leaf-800); }
+  .answers { display: grid; gap: 4px; font-size: 14px; }
+  .answers b.help { color: var(--red); }
+  figure.cf { margin: 0; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg .ax { font-size: 12px; fill: #52606d; font-variant-numeric: tabular-nums; }
+  svg .wk { font-size: 13px; fill: #52606d; }
+  svg .strong { fill: #1b2733; font-weight: 700; }
+  svg .hit { outline: none; }
+  svg .hit:hover .bar, svg .hit:focus .bar { filter: brightness(1.1); }
+  svg .hit:focus-visible .hb { stroke: #f5a524; stroke-width: 2; }
+  .legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; color: var(--sub); margin-top: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .gridwrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }   /* 숨긴 읽기용 글자가 상자 밖으로 새지 않게 */
+  table.mg { border-collapse: collapse; font-size: 13px; width: 100%; }
+  table.mg th, table.mg td { border: 1px solid var(--soft-line); text-align: center; padding: 4px 2px; min-width: 32px; }
+  table.mg thead th { background: var(--sky-25); color: var(--sub); font-weight: 600; line-height: 1.2; }
+  table.mg thead th.today { color: var(--sky-900); font-weight: 800; }
+  table.mg th[scope=row] { background: var(--sky-25); color: var(--sky-900); font-weight: 700; padding: 4px 8px; white-space: nowrap; }
+  td.c-ate { background: var(--leaf-100); }
+  td.c-order { background: var(--sky-100); }
+  td.c-skip { background: #ffe7c2; }
+  td.c-none { background: #eef2f6; color: var(--sub); }
+  td.c-open { background: var(--white); color: var(--sky-700); }
+  td.c-before, td.c-future { background: #fafbfc; color: #8a96a3; }
+  tr.sum td { font-weight: 700; font-variant-numeric: tabular-nums; background: var(--white); }
+  .recent { display: grid; }
+  .recent li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 14px; border-bottom: 1px solid var(--soft-line); padding: 7px 0; }
+  .r-when { color: var(--sub); min-width: 104px; }
+  .r-what { font-weight: 700; }
+  .r-src { margin-left: auto; font-size: 13px; color: var(--sub); }
+  .chip { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--sub); white-space: nowrap; }
+  .chip.w { background: var(--amber-50); border-color: var(--amber-line); color: var(--amber); }
+  .chip.b { background: var(--red-50); border-color: var(--red-line); color: var(--red); }
+  .chip.s { background: var(--sky-50); border-color: var(--sky-100); color: var(--sky-700); }
+  .d-note { margin-top: 14px; font-size: 13px; color: var(--sub); border-top: 1px solid var(--soft-line); padding-top: 10px; }
+
+  .foot { padding: 18px 20px 32px; font-size: 13px; color: var(--sub); }
+  .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--white); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(16, 40, 64, .14); padding: 8px 12px; font-size: 13px; max-width: 260px; }
+  .tip strong { display: block; font-size: 18px; color: var(--ink); }
+  .tip span { display: block; color: var(--sub); }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--sky-900); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(10, 61, 102, .25); opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 92%; text-align: center; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 44 44" aria-hidden="true">
+        <rect x="1" y="1" width="42" height="42" rx="12" fill="#eaf5fd" stroke="#a9cdeb"/>
+        <path d="M22 8c6 3 7 9 2 14c-5-2-6-8-2-14z" fill="#8cc152"/>
+        <path d="M9 24h26a13 11 0 0 1-26 0z" fill="#2f95dc"/>
+        <rect x="16" y="34" width="12" height="3" rx="1.5" fill="#0b5e9e"/>
+      </svg>
+      <div>
+        <p class="org">가상시 행복동 행정복지센터</p>
+        <h1>어르신 식생활 모니터링 <span class="demo-tag">시연용</span></h1>
+      </div>
+    </div>
+    <p class="live" id="live"><span class="dot" aria-hidden="true"></span><span id="liveText">연동 준비 중</span></p>
+  </div>
+</header>
+<main class="wrap">
+  <p class="notice">시연용 화면이에요. 기관 이름과 대상자 3명은 가상이고, <b>홍길동 님은 이 브라우저에 저장된 주문 도우미 기록</b>을 그대로 읽어요. 도우미와 같은 기기·같은 브라우저에서 열어야 연동돼요. 실제 서비스에는 본인 동의, 담당 공무원 인증, 열람 기록이 필요해요.</p>
+  <section class="kpis" id="kpis" aria-label="요약"></section>
+  <div class="cols">
+    <section class="panel" aria-labelledby="listTitle">
+      <h2 id="listTitle">대상자 <small id="listSub"></small></h2>
+      <ul class="people" id="people"></ul>
+      <p class="hint">신호가 무거운 순서로 정렬돼요. 신호는 기록을 보고 코드가 계산해요(시연용 기준).</p>
+    </section>
+    <section class="panel detail" id="detail" aria-label="대상자 상세"></section>
+  </div>
+</main>
+<footer class="wrap foot">
+  <p>이 화면은 기록을 읽기만 하고 바꾸지 않아요. · <a href="index.html">주문 도우미</a> · <a href="delivery.html">우리동네배달(가상)</a></p>
+</footer>
+<div class="tip" id="tip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ==================================================================
+   어르신 식생활 모니터링 (welfare.html) — 복지 담당자 화면 시연용
+   · 대상자 4명: 홍길동 = 이 브라우저의 주문 도우미 기록(localStorage) · 나머지 3명 = 코드로 만든 가상 기록
+   · 읽기만 함: localStorage에 아무것도 쓰지 않음
+   · 위험 신호 규칙은 index.html과 같은 코드 (아래 '옮긴 코드'는 tools/build_welfare.py가 index.html에서 그대로 복사)
+   · 도우미에서 기록이 바뀌면 storage 이벤트 + 5초마다 다시 읽기로 바로 반영
+   ================================================================== */
+/* ===== 아래는 index.html(주문 도우미)의 식사 규칙 코드를 그대로 옮긴 것 — 고칠 때는 index.html을 고치고 다시 만드세요 ===== */
+const LIMIT = { sodiumMg: 2000, sugarG: 25 };   // 1인분 기준 · 시연용 주의 기준
+const ALLERGY_NAME = { '알류': '계란', '밀': '밀가루', '대두': '콩(대두)' };
+const SLOTS = ['breakfast', 'lunch', 'dinner'];
+const SLOT_KO = { breakfast: '아침', lunch: '점심', dinner: '저녁' };
+const MEAL = {
+  times: { breakfast: '08:00', lunch: '12:00', dinner: '18:00' },
+  snoozeMin: 60,            // '아직이에요' 뒤 다시 묻기까지
+  maxAsks: 2,               // 한 끼에 먼저 묻는 횟수 (처음 + 한 번 더)
+  quietFrom: 21, quietTo: 6, // 밤 9시~아침 6시는 먼저 묻지 않음
+  keepDays: 60
+};
+const RISK = {
+  noAnswer: 2,                       // 연달아 기록도 응답도 없는 끼니 수
+  skipDays: 3, skipMax: 1,           // 최근 3일 동안 하루 기록된 식사가 1끼 이하
+  saltyDays: 3, saltyMeals: 2,       // 3일 연달아 하루 2끼 이상 짠 편 (나트륨 줄이기 조건일 때)
+  sameDays: 7, sameCount: 5,         // 7일 동안 같은 음식(또는 라면·즉석식품) 5번 이상
+  dropMinPrev: 10, dropRatio: 0.7,   // 그 전 7일이 10끼 이상일 때 최근 7일이 70% 미만
+  hardMin: 1                         // 씹기 어려운 조건에서 씹기·삼키기 주의 음식
+};
+const LEVEL = { check: { n: 3, label: '확인 필요' }, caution: { n: 2, label: '주의' }, info: { n: 1, label: '안내' } };
+const MEAL_TAGS = { soup: '국물', salty: '짠 편', sweet: '단 편', soft: '부드러움', hard: '씹기 힘듦', choke: '목 막힘 주의', instant: '라면·즉석',
+  rice: '밥', noodle: '면', meat: '고기', fish: '생선', veg: '채소', fruit: '과일', dairy: '유제품' };
+const TAG_KEYS = Object.keys(MEAL_TAGS);
+const ANSWER_KO = { fine: '잘 먹고 있어요', noAppetite: '입맛이 없어요', needHelp: '도움이 필요해요' };
+const FOODS = [
+  ['밥', ['쌀밥', '흰밥', '잡곡밥', '현미밥', '공기밥', '보리밥'], ['rice'], []],
+  ['콩밥', [], ['rice'], ['대두']],
+  ['김밥', ['충무김밥'], ['rice'], ['알류', '참깨']],
+  ['볶음밥', ['김치볶음밥'], ['rice'], ['알류']],
+  ['비빔밥', ['돌솥비빔밥'], ['rice', 'veg'], ['알류', '참깨']],
+  ['누룽지', ['숭늉'], ['soft', 'rice'], []],
+  ['죽', ['흰죽', '야채죽', '호박죽', '단호박죽', '팥죽', '미음'], ['soft'], []],
+  ['전복죽', [], ['soft'], ['조개류']],
+  ['닭죽', [], ['soft', 'meat'], ['닭고기']],
+  ['소고기죽', ['쇠고기죽', '소고기야채죽'], ['soft', 'meat'], ['쇠고기']],
+  ['깨죽', ['흑임자죽'], ['soft'], ['참깨']],
+  ['잣죽', [], ['soft'], ['잣']],
+  ['된장국', ['시래기국', '아욱국', '배춧국', '배추국'], ['soup'], ['대두']],
+  ['된장찌개', ['강된장'], ['soup', 'salty'], ['대두']],
+  ['청국장', [], ['soup', 'salty'], ['대두']],
+  ['김치찌개', ['김치찌게'], ['soup', 'salty'], ['돼지고기']],
+  ['순두부찌개', ['순두부'], ['soup', 'salty', 'soft'], ['대두', '알류']],
+  ['부대찌개', [], ['soup', 'salty', 'instant'], ['돼지고기', '밀', '우유']],
+  ['미역국', [], ['soup'], ['쇠고기']],
+  ['콩나물국', ['콩나물해장국'], ['soup'], ['대두']],
+  ['북엇국', ['북어국', '황태국', '황태해장국'], ['soup'], ['알류']],
+  ['떡국', ['떡만둣국', '떡만두국'], ['soup', 'choke'], ['쇠고기', '알류']],
+  ['만둣국', ['만두국'], ['soup'], ['밀', '돼지고기']],
+  ['갈비탕', [], ['soup', 'meat'], ['쇠고기']],
+  ['곰탕', ['설렁탕', '사골국', '꼬리곰탕'], ['soup', 'meat'], ['쇠고기']],
+  ['육개장', [], ['soup', 'salty', 'meat'], ['쇠고기']],
+  ['삼계탕', ['닭백숙', '백숙'], ['soup', 'meat'], ['닭고기']],
+  ['국밥', ['돼지국밥', '순대국밥', '순댓국', '순대국', '뼈해장국', '감자탕', '해장국'], ['soup', 'salty', 'meat'], ['돼지고기']],
+  ['소고기국밥', ['쇠고기국밥', '맑은소고기국밥'], ['soup', 'meat'], ['쇠고기']],
+  ['추어탕', [], ['soup'], []],
+  ['어묵탕', ['오뎅탕', '어묵', '오뎅'], ['soup', 'salty'], ['밀']],
+  ['매운탕', ['알탕', '동태탕', '동태찌개'], ['soup', 'salty', 'fish'], []],
+  ['굴국', ['굴국밥'], ['soup'], ['조개류']],
+  ['국', [], ['soup'], []],
+  ['라면', ['컵라면', '라볶이', '짜파게티', '신라면', '너구리', '진라면', '안성탕면'], ['instant', 'noodle', 'salty', 'soup'], ['밀']],
+  ['국수', ['잔치국수', '멸치국수', '비빔국수', '소면', '국시'], ['noodle', 'soup'], ['밀']],
+  ['칼국수', ['칼국시'], ['noodle', 'soup'], ['밀']],
+  ['바지락칼국수', [], ['noodle', 'soup'], ['밀', '조개류']],
+  ['수제비', [], ['soup'], ['밀']],
+  ['우동', [], ['noodle', 'soup'], ['밀']],
+  ['냉면', ['물냉면', '비빔냉면', '막국수', '메밀국수', '소바'], ['noodle'], ['메밀', '밀']],
+  ['짜장면', ['자장면', '짜장'], ['noodle'], ['밀', '돼지고기']],
+  ['짬뽕', [], ['noodle', 'soup', 'salty'], ['밀', '새우', '오징어', '조개류']],
+  ['쌀국수', [], ['noodle', 'soup'], ['쇠고기']],
+  ['스파게티', ['파스타'], ['noodle'], ['밀', '우유']],
+  ['김치', ['배추김치', '총각김치', '열무김치', '물김치', '겉절이'], ['veg'], []],
+  ['깍두기', [], ['veg', 'hard'], []],
+  ['장아찌', ['짱아찌', '짠지'], ['salty'], []],
+  ['젓갈', ['명란젓', '창난젓', '멸치젓', '낙지젓'], ['salty'], []],
+  ['새우젓', [], ['salty'], ['새우']],
+  ['오징어젓', [], ['salty'], ['오징어']],
+  ['굴젓', ['어리굴젓'], ['salty'], ['조개류']],
+  ['굴비', ['조기', '자반'], ['fish', 'salty'], []],
+  ['고등어', ['고등어구이', '고등어조림', '자반고등어', '간고등어'], ['fish'], ['고등어']],
+  ['생선구이', ['생선', '갈치', '갈치조림', '꽁치', '삼치', '가자미', '명태', '코다리'], ['fish'], []],
+  ['멸치볶음', ['멸치'], ['fish', 'hard'], []],
+  ['오징어', ['오징어볶음', '오징어채', '마른오징어', '진미채'], ['hard'], ['오징어']],
+  ['쥐포', [], ['hard', 'salty'], []],
+  ['새우', ['새우튀김', '새우볶음'], ['fish'], ['새우']],
+  ['게장', ['간장게장', '양념게장', '꽃게', '꽃게탕', '대게', '게살'], ['fish'], ['게']],
+  ['조개', ['조개탕', '바지락', '홍합', '홍합탕', '전복', '소라', '꼬막', '재첩국', '가리비', '생굴', '굴전', '굴무침'], ['fish'], ['조개류']],
+  ['계란', ['달걀', '계란말이', '달걀말이', '계란후라이', '계란프라이', '삶은계란', '계란국'], [], ['알류']],
+  ['계란찜', ['달걀찜'], ['soft'], ['알류']],
+  ['두부', ['두부조림', '두부부침', '연두부'], ['soft'], ['대두']],
+  ['콩자반', ['콩조림'], ['hard', 'salty'], ['대두']],
+  ['콩나물', ['콩나물무침'], ['veg'], ['대두']],
+  ['나물', ['시금치', '숙주', '고사리', '도라지', '무나물', '취나물', '미나리', '나물무침'], ['veg'], []],
+  ['채소', ['야채', '샐러드', '상추', '쌈', '오이', '당근', '양배추', '브로콜리'], ['veg'], []],
+  ['김', ['김구이', '조미김'], ['salty'], []],
+  ['불고기', ['소불고기', '소고기', '쇠고기', '한우', '장조림', '갈비찜', '육회', '스테이크'], ['meat'], ['쇠고기']],
+  ['갈비', ['소갈비', '돼지갈비', 'la갈비'], ['meat', 'hard'], ['쇠고기', '돼지고기']],
+  ['제육볶음', ['제육', '돼지고기', '삼겹살', '목살', '돼지불고기', '두루치기'], ['meat'], ['돼지고기']],
+  ['족발', ['보쌈', '수육'], ['meat'], ['돼지고기']],
+  ['순대', [], ['meat'], ['돼지고기']],
+  ['돈가스', ['돈까스'], ['meat'], ['돼지고기', '밀', '알류']],
+  ['탕수육', [], ['meat', 'sweet'], ['돼지고기', '밀']],
+  ['햄', ['소시지', '스팸', '베이컨'], ['meat', 'salty'], ['돼지고기']],
+  ['치킨', ['통닭', '후라이드', '양념치킨', '닭강정', '닭튀김'], ['meat'], ['닭고기', '밀']],
+  ['닭고기', ['닭볶음탕', '닭도리탕', '닭갈비', '찜닭', '닭가슴살'], ['meat'], ['닭고기']],
+  ['만두', ['군만두', '물만두', '찐만두', '왕만두'], [], ['밀', '돼지고기']],
+  ['해물파전', ['해물전', '해물찌짐'], [], ['밀', '알류', '새우', '오징어']],
+  ['부침개', ['파전', '김치전', '호박전', '부추전', '감자전', '동그랑땡', '빈대떡', '녹두전', '찌짐', '지짐', '지짐이', '정구지전', '정구지찌짐'], [], ['밀', '알류']],
+  ['튀김', ['야채튀김', '고구마튀김', '튀김모둠'], [], ['밀', '알류']],
+  ['떡', ['인절미', '찹쌀떡', '송편', '시루떡', '절편', '가래떡', '백설기', '경단', '약식', '약밥'], ['choke'], []],
+  ['떡볶이', ['떡볶기'], ['salty', 'sweet', 'choke'], ['밀']],
+  ['빵', ['식빵', '토스트', '샌드위치', '모닝빵', '크로와상'], [], ['밀', '우유', '알류']],
+  ['케이크', ['케익', '카스텔라', '도넛', '도너츠', '단팥빵', '크림빵', '소보로', '머핀', '초코파이'], ['sweet'], ['밀', '우유', '알류']],
+  ['햄버거', ['버거'], ['meat', 'salty'], ['밀', '쇠고기', '알류', '우유']],
+  ['피자', [], ['salty'], ['밀', '우유']],
+  ['우유', ['요구르트', '요거트', '야쿠르트', '요플레', '치즈'], ['dairy'], ['우유']],
+  ['두유', [], ['dairy'], ['대두']],
+  ['과일', ['사과', '바나나', '귤', '감귤', '오렌지', '포도', '딸기', '수박', '참외', '홍시', '곶감', '단감', '키위', '자두'], ['fruit'], []],
+  ['복숭아', ['황도', '백도'], ['fruit'], ['복숭아']],
+  ['토마토', ['방울토마토'], ['fruit'], ['토마토']],
+  ['감자', ['찐감자', '고구마', '군고구마', '옥수수'], ['veg'], []],
+  ['땅콩', ['땅콩버터'], ['hard'], ['땅콩']],
+  ['호두', [], ['hard'], ['호두']],
+  ['견과', ['견과류', '아몬드', '캐슈넛', '피스타치오'], ['hard'], ['땅콩', '호두']],
+  ['사탕', ['캔디', '엿', '눈깔사탕'], ['sweet', 'hard', 'choke'], []],
+  ['과자', ['비스킷', '크래커', '초콜릿', '젤리', '약과', '한과'], ['sweet'], []],
+  ['아이스크림', ['빙수', '팥빙수'], ['sweet', 'dairy'], ['우유']],
+  ['커피믹스', ['믹스커피', '다방커피'], ['sweet'], ['우유']],
+  ['음료수', ['콜라', '사이다', '주스', '쥬스', '식혜', '수정과'], ['sweet'], []]
+];
+const FOOD_STOP = ['중국집', '중국', '한국', '외국', '국물', '국산', '전국', '귀국', '약국', '결국', '천국', '김장', '밥맛', '입맛', '밥솥', '떡하니'];
+const ING_ALLERGEN = [['밀가루', '밀'], ['밀', '밀'], ['계란', '알류'], ['달걀', '알류'], ['메추리알', '알류'], ['우유', '우유'], ['버터', '우유'], ['치즈', '우유'],
+  ['생크림', '우유'], ['새우', '새우'], ['게', '게'], ['꽃게', '게'], ['게살', '게'], ['조개', '조개류'], ['굴', '조개류'], ['바지락', '조개류'], ['홍합', '조개류'],
+  ['전복', '조개류'], ['오징어', '오징어'], ['고등어', '고등어'], ['땅콩', '땅콩'], ['호두', '호두'], ['잣', '잣'], ['대두', '대두'], ['콩', '대두'], ['두부', '대두'],
+  ['된장', '대두'], ['참깨', '참깨'], ['깨', '참깨'], ['깨소금', '참깨'], ['참기름', '참깨'], ['들깨', '들깨'], ['들기름', '들깨'], ['돼지고기', '돼지고기'],
+  ['돼지', '돼지고기'], ['쇠고기', '쇠고기'], ['소고기', '쇠고기'], ['닭고기', '닭고기'], ['닭', '닭고기'], ['메밀', '메밀'], ['복숭아', '복숭아'], ['토마토', '토마토'], ['케첩', '토마토']];
+const STAPLE = new Set(['밥', '김치', '국', '채소', '나물', '김', '우유', '과일', '음료수', '커피믹스']);   // 같은 음식 반복에서 뺌
+function num(v) {
+  if (typeof v === 'number' && isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '' && isFinite(+v)) return +v;
+  return undefined;
+}
+function str(v) { return typeof v === 'string' ? v : ''; }
+function clip(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function toTime(v) {
+  const n = num(v);
+  if (n !== undefined) return n;
+  if (typeof v === 'string') { const t = Date.parse(v); if (isFinite(t)) return t; }
+  return undefined;
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function fmtTime(t) { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function fmtDate(t) { const d = new Date(t); return (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ') ' + fmtTime(t); }
+function josa(word, a, b) {   // 받침이 있으면 a, 없으면 b
+  const w = String(word || ''), c = w.charCodeAt(w.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return w + b;
+  return w + ((c - 0xAC00) % 28 ? a : b);
+}
+function korCount(n) { return ['영', '한', '두', '세'][n] || String(n); }
+function allergyLabel(t) { return ALLERGY_NAME[t] || t; }
+function healthOn() { return !!(H.profile && H.profile.consent.health.agreed && H.profile.health); }
+function needsOf() {
+  const n = { lowSodium: false, lowSugar: false, soft: false, kidney: false, diabetes: false };
+  if (!healthOn()) return n;
+  const c = new Set(H.profile.health.conditions);
+  n.kidney = c.has('kidney');
+  n.diabetes = c.has('diabetes');
+  n.lowSodium = c.has('hypertension') || n.kidney;
+  n.lowSugar = n.diabetes;
+  n.soft = !!H.profile.health.chewingHard;
+  return n;
+}
+function needTags(n) { const t = []; if (n.lowSodium) t.push('나트륨 줄이기'); if (n.lowSugar) t.push('당 줄이기'); if (n.soft) t.push('부드러운 음식'); return t; }
+function allergySet() { return new Set(healthOn() ? H.profile.health.allergies : []); }
+function perPerson(m, k) { const v = Number(m[k]), s = Number(m.serves) || 1; return isFinite(v) ? v / s : null; }
+function normalize(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+function mealSince() { return (H.profile && Number(H.profile.settings.mealSince)) || Date.now(); }
+function dayStart(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function addDays(t, n) { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }
+function dateKey(t) { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dkToDs(dk) { const [y, m, d] = String(dk).split('-').map(Number); return new Date(y, m - 1, d).getTime(); }
+function hm(s) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+  return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
+}
+function mealTimesMin() {
+  const t = Object.assign({}, MEAL.times, (H.profile && H.profile.settings.mealTimes) || {});
+  const b = hm(t.breakfast), l = hm(t.lunch), d = hm(t.dinner);
+  return b !== null && l !== null && d !== null && b < l && l < d ? { b, l, d } : { b: 480, l: 720, d: 1080 };
+}
+function slotBounds(ds) {
+  const { b, l, d } = mealTimesMin(), at = m => ds + m * 60000;
+  return {
+    breakfast: { ask: at(b), from: at((d - 1440 + b) / 2), to: at((b + l) / 2) },
+    lunch: { ask: at(l), from: at((b + l) / 2), to: at((l + d) / 2) },
+    dinner: { ask: at(d), from: at((l + d) / 2), to: at((d + 1440 + b) / 2) }
+  };
+}
+function slotOf(t) {
+  const ds = dayStart(t), prev = addDays(ds, -1);
+  if (t < slotBounds(prev).dinner.to) return { dk: dateKey(prev), slot: 'dinner' };
+  const b = slotBounds(ds);
+  for (const s of SLOTS) if (t < b[s].to) return { dk: dateKey(ds), slot: s };
+  return { dk: dateKey(ds), slot: 'dinner' };
+}
+function dayLabel(i, ds) {
+  if (i === 0) return '오늘';
+  if (i === 1) return '어제';
+  const d = new Date(ds);
+  return (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ')';
+}
+function dkLabel(dk) { const i = Math.round((dayStart(Date.now()) - dkToDs(dk)) / 86400000); return dayLabel(i, dkToDs(dk)); }
+const FOOD_INDEX = (() => {
+  const list = [];
+  FOODS.forEach(([name, al, tags, alg]) => [name].concat(al).forEach(w => list.push({ w: normalize(w), name, tags, alg })));
+  FOOD_STOP.forEach(w => list.push({ w: normalize(w), stop: true }));
+  return list.sort((a, b) => b.w.length - a.w.length);
+})();
+function scanFoods(text) {   // 왼쪽부터 가장 긴 낱말을 찾음 (김치찌개 > 김치 > 김)
+  const s = normalize(text), out = [];
+  for (let i = 0; i < s.length;) {
+    const f = FOOD_INDEX.find(x => s.startsWith(x.w, i));
+    if (!f || (f.w === '죽' && s[i + 1] === '겠')) { i++; continue; }
+    i += f.w.length;
+    if (!f.stop && !out.some(o => o.name === f.name)) out.push(f);
+  }
+  return out;
+}
+function foodOf(name) { return scanFoods(name)[0] || null; }
+function foodGroup(name) { const f = foodOf(name); return f ? f.name : normalize(name); }
+function ingAllergens(words) {
+  const out = new Set();
+  (words || []).forEach(w => {
+    const n = normalize(w);
+    ING_ALLERGEN.forEach(([k, a]) => { if (k.length === 1 ? n === k : n.includes(k)) out.add(a); });
+  });
+  return out;
+}
+const NEG_RE = /(안|못)(먹|묵|드)|굶|건너뛰|걸렀|거르|생각없/;
+const YES_RE = /먹었|먹음|먹고|먹어|묵었|묵고|뭇다|뭇어|드셨|챙겨/;
+function ruleParseMeal(text) {
+  const n = normalize(text), foods = scanFoods(text), neg = NEG_RE.test(n);
+  let ate;
+  if (!foods.length && /아직/.test(n)) ate = 'later';
+  else if (neg && !foods.length) ate = 'no';
+  else if (neg) ate = 'unknown';   // "라면 먹으려다 안 먹었어"처럼 헷갈리면 직접 고르게 함
+  else if (foods.length || YES_RE.test(n)) ate = 'yes';
+  else ate = 'unknown';
+  const keep = ate === 'yes' || ate === 'unknown';
+  return { ate, items: keep ? foods.map(f => ({ name: f.name, tags: f.tags.slice() })) : [], ingredients: [], ai: false };
+}
+function logEntry(e) {
+  return {
+    kind: 'log', id: String(e.id), at: toTime(e.at) || dkToDs(e.date), dk: e.date, slot: e.slot, ate: e.ate !== false,
+    source: ['voice', 'text', 'button'].includes(e.source) ? e.source : 'button', text: str(e.text),
+    items: (Array.isArray(e.items) ? e.items : []).filter(x => x && x.name).map(x => ({ name: clip(str(x.name), 20), tags: (Array.isArray(x.tags) ? x.tags : []).filter(t => TAG_KEYS.includes(t)) })),
+    ingredients: (Array.isArray(e.ingredients) ? e.ingredients : []).map(str).filter(Boolean), ai: !!e.ai
+  };
+}
+function menuMealTags(m) {
+  const t = new Set(), tg = m.tags || [];
+  [['국물', 'soup'], ['면', 'noodle'], ['밥', 'rice'], ['고기', 'meat'], ['생선', 'fish']].forEach(([k, v]) => { if (tg.includes(k)) t.add(v); });
+  if (m.soft || tg.includes('죽')) t.add('soft');
+  const na = perPerson(m, 'sodiumMg'), su = perPerson(m, 'sugarG');
+  if (na != null && na >= LIMIT.sodiumMg) t.add('salty');
+  if (su != null && su >= LIMIT.sugarG) t.add('sweet');
+  return [...t];
+}
+function orderEntry(r) {
+  const s = slotOf(r.at);
+  return {
+    kind: 'order', id: r.id, at: r.at, dk: s.dk, slot: s.slot, ate: true, source: r.source, shopName: r.shopName, flags: r.flags, choice: r.choice, text: '', ingredients: [],
+    items: r.items.map(it => ({ name: it.name, qty: it.qty, tags: it.m ? menuMealTags(it.m) : [], allergens: it.m ? (it.m.allergens || []) : [] }))
+  };
+}
+function mealEntries(from) {
+  const fk = dateKey(from);
+  return readMealLog().filter(e => e.date >= fk).map(logEntry).concat(H.data ? orderRows(from).map(orderEntry) : []);
+}
+function entryTags(e) { const t = new Set(); e.items.forEach(x => x.tags.forEach(k => t.add(k))); return t; }
+function entryAllergens(e) {
+  const out = new Set();
+  if (e.kind === 'order') { e.items.forEach(x => (x.allergens || []).forEach(a => out.add(a))); return out; }
+  e.items.forEach(x => { const f = foodOf(x.name); if (f) f.alg.forEach(a => out.add(a)); });
+  scanFoods(e.text).forEach(f => f.alg.forEach(a => out.add(a)));   // AI가 빠뜨려도 말 속 음식으로 한 번 더 확인
+  ingAllergens(e.ingredients).forEach(a => out.add(a));
+  return out;
+}
+function allergyHitsOf(e) {
+  const al = allergySet();
+  return e.ate && al.size ? [...entryAllergens(e)].filter(a => al.has(a)) : [];
+}
+function mealDays(n, now) {
+  now = now || Date.now();
+  const since = mealSince(), today = dayStart(now), groups = new Map();
+  mealEntries(addDays(today, -n)).forEach(e => { const k = e.dk + '|' + e.slot; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+  const days = [];
+  for (let i = 0; i < n; i++) {
+    const ds = addDays(today, -i), dk = dateKey(ds), b = slotBounds(ds);
+    const day = { dk, ds, i, label: dayLabel(i, ds), slots: {}, ate: 0, salty: 0, tracked: true };
+    SLOTS.forEach(s => {
+      const es = (groups.get(dk + '|' + s) || []).sort((x, y) => x.at - y.at);
+      const status = es.some(e => e.ate) ? 'ate' : es.length ? 'skip' : b[s].ask < since ? 'before' : now >= b[s].to ? 'none' : now >= b[s].from ? 'open' : 'future';
+      day.slots[s] = { slot: s, status, entries: es };
+      if (status === 'ate') { day.ate++; if (es.some(e => e.ate && entryTags(e).has('salty'))) day.salty++; }
+      if (status === 'before') day.tracked = false;
+    });
+    days.push(day);
+  }
+  return days;
+}
+function mealSignals(now) {
+  now = now || Date.now();
+  const days = mealDays(15, now), needs = needsOf(), out = [];
+  const add = (rule, level, text, report) => out.push({ rule, level, text, report });
+  // 1) 연달아 기록·응답 없음
+  const recent = [];
+  for (const d of days) {
+    SLOTS.slice().reverse().forEach(s => { const st = d.slots[s].status; if (st !== 'open' && st !== 'future') recent.push(st); });
+    if (recent.length >= RISK.noAnswer) break;
+  }
+  const last = recent.slice(0, RISK.noAnswer);
+  if (last.length === RISK.noAnswer && last.every(x => x === 'none'))
+    add('noAnswer', 'info', `${korCount(RISK.noAnswer)} 끼째 식사 기록이 없어요`, `최근 ${RISK.noAnswer}끼 연달아 기록·응답 없음`);
+  // 2) 끼니 거름이 며칠째
+  const full = days.slice(1, 1 + RISK.skipDays);
+  if (full.length === RISK.skipDays && full.every(d => d.tracked && d.ate <= RISK.skipMax))
+    add('skipRepeat', 'check', `최근 ${RISK.skipDays}일 동안 식사 기록이 하루 ${RISK.skipMax}끼 이하였어요`, `최근 ${RISK.skipDays}일 동안 기록된 식사가 하루 ${RISK.skipMax}끼 이하`);
+  // 3) 짠 음식이 며칠째 (나트륨 줄이기 조건일 때만)
+  const sd = days.slice(1, 1 + RISK.saltyDays);
+  if (needs.lowSodium && sd.length === RISK.saltyDays && sd.every(d => d.salty >= RISK.saltyMeals))
+    add('saltyStreak', 'caution', `${RISK.saltyDays}일째 짠 음식을 자주 드셨어요`, `${RISK.saltyDays}일 연달아 하루 ${RISK.saltyMeals}끼 이상 짠 편 음식`);
+  // 4) 같은 음식 반복 · 6) 알레르기 재료 · 7) 씹기·삼키기 주의
+  const cnt = new Map();
+  let instant = 0, hard = 0, allergy = 0;
+  days.slice(0, RISK.sameDays).forEach(d => SLOTS.forEach(s => d.slots[s].entries.forEach(e => {
+    if (!e.ate) return;
+    new Set(e.items.map(x => foodGroup(x.name)).filter(g => g && !STAPLE.has(g))).forEach(g => cnt.set(g, (cnt.get(g) || 0) + 1));
+    const t = entryTags(e);
+    if (t.has('instant')) instant++;
+    if (e.kind === 'log' && (t.has('hard') || t.has('choke'))) hard++;
+    if (e.kind === 'log' && allergyHitsOf(e).length) allergy++;
+  })));
+  let top = null;
+  cnt.forEach((n, g) => { if (!top || n > top.n) top = { g, n }; });
+  if (top && top.n >= RISK.sameCount) add('monotony', 'info', `요즘 ${josa(top.g, '을', '를')} 자주 드셨어요`, `${RISK.sameDays}일 동안 ${top.g} ${top.n}번`);
+  else if (instant >= RISK.sameCount) add('monotony', 'info', '요즘 라면·즉석식품을 자주 드셨어요', `${RISK.sameDays}일 동안 라면·즉석식품 ${instant}번`);
+  // 5) 식사 기록이 크게 줄어듦
+  const cur = days.slice(1, 8), prev = days.slice(8, 15);
+  if (prev.length === 7 && prev.every(d => d.tracked)) {
+    const a = cur.reduce((s, d) => s + d.ate, 0), b = prev.reduce((s, d) => s + d.ate, 0);
+    if (b >= RISK.dropMinPrev && a < b * RISK.dropRatio) add('drop', 'caution', '그 전 주보다 식사 기록이 많이 줄었어요', `기록된 식사가 그 전 7일 ${b}끼 → 어제까지 7일 ${a}끼`);
+  }
+  if (allergy) add('allergyEaten', 'caution', `알레르기 재료가 들었을 수 있는 음식을 ${allergy}번 드셨어요`, `알레르기 재료가 들었을 수 있는 음식 ${allergy}번 (말·글로 남긴 기록)`);
+  if (needs.soft && hard >= RISK.hardMin) add('hardFood', 'info', `씹기 힘들거나 목에 걸리기 쉬운 음식을 ${hard}번 드셨어요`, `씹기·삼키기 주의 음식 ${hard}번`);
+  return out.sort((x, y) => LEVEL[y.level].n - LEVEL[x.level].n);
+}
+function intakeSignal(sig) {   // 안부 확인으로 이어지는 신호: 먹는 양과 관련된 것만
+  for (const r of ['skipRepeat', 'drop', 'noAnswer']) { const s = sig.find(x => x.rule === r); if (s) return s; }
+  return null;
+}
+/* ===== 옮긴 코드 끝 ===== */
+
+/* ---------- 규칙 코드가 쓰는 자리 (대상자마다 바꿔 끼움) ---------- */
+const H = { profile: null, data: null };
+let CTX = { log: [], orders: [] };
+function readMealLog() { return CTX.log; }
+function orderRows(since) {
+  const menus = new Map(((H.data && H.data.menus) || []).map(m => [String(m.id), m]));
+  const shops = new Map(((H.data && H.data.shops) || []).map(s => [String(s.id), s]));
+  return (CTX.orders || []).map(o => {
+    if (!o || o.id == null || !Array.isArray(o.items)) return null;
+    const at = toTime(o.createdAt);
+    if (at === undefined || at < since) return null;
+    const items = o.items.filter(it => it && it.menuId != null).map(it => {
+      const m = menus.get(String(it.menuId)) || null;
+      return { name: str(it.name) || (m ? m.name : '알 수 없는 메뉴'), qty: Math.max(1, Math.round(num(it.qty) || 1)), m };
+    });
+    const shop = shops.get(String(o.shopId));
+    return { id: String(o.id), at, items, flags: [], choice: '', source: o.source === 'helper' ? 'helper' : 'app', shopName: str(o.shopName) || (shop ? shop.name : '가게') };
+  }).filter(Boolean).sort((a, b) => b.at - a.at);
+}
+
+/* ---------- 작은 도구 ---------- */
+const $ = s => document.querySelector(s);
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function lsJSON(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch (e) { return fb; } }
+function fmtDay(t) { const d = new Date(t); return (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ')'; }
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 6000);
+}
+
+/* ---------- 대상자 데이터 ---------- */
+function realPerson() {
+  const shop = lsJSON('shopData', null), okShop = shop && Array.isArray(shop.menus) ? shop : null;
+  let p = lsJSON('helperProfile', null);
+  if (!p || typeof p !== 'object' || !p.consent) p = null;
+  else {
+    p.settings = Object.assign({ mealTimes: Object.assign({}, MEAL.times) }, p.settings || {});
+    p.consent.health = p.consent.health || { agreed: false };
+    if (p.health) {
+      if (!Array.isArray(p.health.conditions)) p.health.conditions = [];
+      if (!Array.isArray(p.health.allergies)) p.health.allergies = [];
+    }
+  }
+  const raw = lsJSON('mealLog', []);
+  const log = (Array.isArray(raw) ? raw : []).filter(e => e && typeof e === 'object' && SLOTS.includes(e.slot) && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date)));
+  const st = lsJSON('mealState', {});
+  const answers = (st && Array.isArray(st.answers) ? st.answers : []).filter(a => a && ANSWER_KO[a.answer] && toTime(a.at) !== undefined).map(a => ({ at: toTime(a.at), answer: a.answer }));
+  const orders = lsJSON('orders', []);
+  const cust = (okShop && okShop.demoCustomer) || {};
+  const dong = (/(\S+동)/.exec(str(cust.address)) || [])[1] || '';
+  return { id: 'real', real: true, name: str(cust.name) || '앱 사용자', age: null, dong, profile: p, log, orders: Array.isArray(orders) ? orders : [], shop: okShop, answers };
+}
+// 가상 대상자 3명 — 오늘 날짜를 기준으로 2주 기록을 그때그때 만듦 (시연 중에 상태가 흔들리지 않게 정해진 규칙으로)
+const VIRTUAL = [
+  { id: 'v-kim', name: '김순자', age: 82, conditions: [], chew: false, plan: 'steady', answers: [] },
+  { id: 'v-park', name: '박영수', age: 79, conditions: ['hypertension'], chew: false, plan: 'salty', answers: [{ ago: 2, hour: 15, answer: 'fine' }] },
+  { id: 'v-lee', name: '이말순', age: 86, conditions: [], chew: true, plan: 'quiet', answers: [] }
+];
+const PLANS = {   // 고르게 잘 드심 / 라면·찌개를 자주 드심 / 잘 드시다가 최근 두 끼 기록 없음
+  steady: {
+    breakfast: ['죽 먹었어', '누룽지 먹었어', '빵이랑 우유 먹었어', '계란찜에 밥 먹었어'],
+    lunch: ['국수 먹었어', '비빔밥 먹었어', '칼국수 먹었어', '생선구이랑 밥 먹었어', '갈비탕 먹었어'],
+    dinner: ['된장국에 밥 먹었어', '미역국이랑 밥 먹었어', '두부조림에 밥 먹었어', '콩나물국에 밥 먹었어', '삼계탕 먹었어']
+  },
+  salty: {
+    breakfast: ['밥이랑 김치 먹었어'],
+    lunch: ['라면 먹었어'],
+    dinner: ['김치찌개에 밥 먹었어', '된장찌개에 밥 먹었어', '짬뽕 먹었어', '국밥 먹었어']
+  },
+  quiet: {
+    breakfast: ['누룽지 먹었어', '빵이랑 우유 먹었어', '죽 먹었어'],
+    lunch: ['잔치국수 먹었어', '계란찜에 밥 먹었어', '두부조림에 밥 먹었어'],
+    dinner: ['미역국이랑 밥 먹었어', '생선구이랑 밥 먹었어', '된장국에 밥 먹었어']
+  }
+};
+function virtualPerson(v, now) {
+  const today = dayStart(now);
+  const profile = {
+    version: 1, consent: { health: { agreed: true, at: 0 }, guardian: { agreed: true, at: 0 } },
+    health: { conditions: v.conditions, chewingHard: v.chew, allergies: [] }, guardian: null,
+    settings: { mealTimes: Object.assign({}, MEAL.times), mealSince: addDays(today, -14) }
+  };
+  H.profile = profile;   // slotBounds가 밥때 시간을 읽음
+  const slots = [];
+  for (let ago = 14; ago >= 0; ago--) {
+    const ds = addDays(today, -ago), b = slotBounds(ds);
+    SLOTS.forEach((s, k) => slots.push({ ago, ds, s, k, b: b[s] }));
+  }
+  const closed = slots.filter(x => x.b.to <= now);
+  const skip = new Set(v.plan === 'quiet' ? closed.slice(-RISK.noAnswer).map(x => x.ago + x.s) : []);
+  const log = [];
+  slots.forEach(x => {   // 이말순(quiet)은 지금 끼니도 기록하지 않음 → 늘 '두 끼째 기록 없음'
+    const eaten = x.b.to <= now || (v.plan !== 'quiet' && x.b.from <= now && now >= x.b.ask + 40 * 60000);
+    if (!eaten || skip.has(x.ago + x.s)) return;
+    const menu = PLANS[v.plan][x.s], text = menu[(14 - x.ago + x.k) % menu.length];
+    log.push({ id: `${v.id}-${dateKey(x.ds)}-${x.s}`, date: dateKey(x.ds), slot: x.s, at: Math.min(x.b.ask + (10 + (x.ago * 7 + x.k * 11) % 40) * 60000, now - 60000),
+      ate: true, source: 'voice', text, items: ruleParseMeal(text).items, ingredients: [], ai: false });
+  });
+  return { id: v.id, name: v.name, age: v.age, dong: '행복동', real: false, profile, log, orders: [], shop: null,
+    answers: v.answers.map(a => ({ at: addDays(today, -a.ago) + a.hour * 3600000, answer: a.answer })) };
+}
+
+/* ---------- 분석 ---------- */
+const STATUS = {
+  help: { label: '도움 요청', icon: '🆘', cls: 'b-help', rank: 5 },
+  check: { label: '확인 필요', icon: '⚠', cls: 'b-check', rank: 4 },
+  caution: { label: '주의', icon: '△', cls: 'b-caution', rank: 3 },
+  info: { label: '안내', icon: 'ℹ', cls: 'b-info', rank: 2 },
+  ok: { label: '이상 없음', icon: '✓', cls: 'b-ok', rank: 1 },
+  setup: { label: '앱 설정 전', icon: '…', cls: 'b-setup', rank: 0 }
+};
+function analyze(person, now) {
+  H.profile = person.profile; H.data = person.shop; CTX = person;
+  const days = mealDays(15, now), sig = person.profile ? mealSignals(now) : [];
+  const sum = ds => ds.reduce((n, d) => n + d.ate, 0);
+  const cur = days.slice(1, 8), prev = days.slice(8, 15);
+  const weekAgo = addDays(dayStart(now), -6), twoWeeks = addDays(dayStart(now), -13);
+  const answers = person.answers.filter(a => a.at >= twoWeeks && a.at <= now).sort((a, b) => b.at - a.at);
+  const recentAns = answers.find(a => a.at >= weekAgo);
+  const top = sig.reduce((m, s) => Math.max(m, LEVEL[s.level].n), 0);
+  const status = !person.profile ? 'setup' : recentAns && recentAns.answer === 'needHelp' ? 'help' : ['ok', 'info', 'caution', 'check'][top];
+  const needs = needsOf(), entries = [];
+  const dayRows = days.map(d => ({
+    i: d.i, ds: d.ds, label: d.label, ate: d.ate, tracked: d.tracked,
+    slots: SLOTS.map(s => {
+      const c = d.slots[s];
+      c.entries.forEach(e => entries.push(Object.assign(e, { tags: [...entryTags(e)], hits: allergyHitsOf(e) })));
+      return { slot: s, status: c.status, order: c.entries.some(e => e.kind === 'order' && e.ate), items: c.entries.filter(e => e.ate).flatMap(e => e.items.map(x => x.name)) };
+    })
+  }));
+  entries.sort((a, b) => b.at - a.at);
+  return {
+    person, status, rank: STATUS[status].rank, sig, days: dayRows, entries: entries.slice(0, 8),
+    cur: sum(cur), prev: sum(prev), curFull: cur.every(d => d.tracked), prevFull: prev.every(d => d.tracked), recorded: sum(days),
+    answers, needs, needTags: needTags(needs), allergyN: allergySet().size, since: person.profile ? mealSince() : null
+  };
+}
+
+/* ---------- 그리기 ---------- */
+const CELL = {
+  ate: ['✓', '먹음', 'c-ate'], order: ['🛵', '배달로 먹음', 'c-order'], skip: ['✕', '안 먹음', 'c-skip'], none: ['?', '기록 없음', 'c-none'],
+  open: ['…', '지금 끼니', 'c-open'], future: ['', '아직', 'c-future'], before: ['–', '기록 시작 전', 'c-before']
+};
+const SRC = { voice: '말로 기록', text: '글로 기록', button: '버튼 기록', helper: '도우미 주문', app: '앱 주문' };
+const COLOR = { prev: '#a9cdeb', cur: '#2f95dc' };
+function barPath(x, y, w, h) {   // 위쪽만 둥근 막대 (바닥은 각지게)
+  const r = Math.min(4, h, w / 2);
+  return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
+}
+function barFill(d) { return d.i <= 7 ? COLOR.cur : COLOR.prev; }
+function isNew(r) { return r.person.real && Date.now() - state.changedAt < 120000; }
+function deltaHTML(r) {
+  if (!r.curFull || !r.prevFull || !r.prev) return '';
+  const pct = Math.round((r.cur - r.prev) / r.prev * 100), why = `그 전 7일 ${r.prev}끼 → 어제까지 7일 ${r.cur}끼`;
+  if (pct <= -10) return `<span class="delta down" title="${why}">▼ ${-pct}%<span class="sr"> 감소 (${why})</span></span>`;
+  if (pct >= 10) return `<span class="delta up" title="${why}">▲ ${pct}%<span class="sr"> 증가 (${why})</span></span>`;
+  return `<span class="delta flat" title="${why}">비슷</span>`;
+}
+function sparkSVG(r) {
+  const days = r.days.slice(0, 15).reverse(), bw = 6, gap = 2, Hh = 28, W = 15 * (bw + gap) - gap;
+  const bars = days.map((d, j) => {
+    const x = j * (bw + gap), h = d.ate / 3 * (Hh - 2);
+    if (!h) return `<rect x="${x}" y="${Hh - 1}" width="${bw}" height="1" fill="#c2ccd6"/>`;
+    return `<path d="${barPath(x, Hh - h, bw, h)}" fill="${barFill(d)}"${d.i === 0 ? ' fill-opacity="0.45"' : ''}/>`;
+  }).join('');
+  const label = `최근 15일 하루 끼니 수: 그 전 7일 ${r.prev}끼, 어제까지 7일 ${r.cur}끼, 오늘 ${r.days[0].ate}끼`;
+  return `<svg class="spark" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(label)}">${bars}</svg>`;
+}
+function cardHTML(r) {
+  const p = r.person, st = STATUS[r.status], ans = r.answers[0], last = r.entries[0];
+  const num = r.curFull
+    ? `<span class="pc-num"><b>${r.cur}</b>끼 · 어제까지 7일</span>${deltaHTML(r)}`
+    : `<span class="pc-num">${r.since ? '기록 시작 ' + esc(fmtDay(r.since)) + ' · ' : ''}<b>${r.recorded}</b>끼</span>`;
+  const sigLine = r.sig.length ? esc(r.sig[0].text) + (r.sig.length > 1 ? ` 외 ${r.sig.length - 1}가지` : '')
+    : r.status === 'setup' ? '주문 도우미 첫 설정 전이에요' : '살펴볼 점이 없어요';
+  return `<li><button class="pcard s-${r.status}${p.real && Date.now() < state.flashUntil ? ' changed' : ''}" data-id="${esc(p.id)}" aria-pressed="${state.sel === p.id}">
+    <span class="pc-top"><span class="pc-name">${esc(p.name)}</span><span class="pc-meta">${esc([p.age ? p.age + '세' : '', p.dong, p.real ? '앱 연동' : '가상'].filter(Boolean).join(' · '))}</span>
+      <span class="badges">${isNew(r) ? '<span class="badge b-new">방금 바뀜</span>' : ''}<span class="badge ${st.cls}">${st.icon} ${st.label}</span></span></span>
+    <span class="pc-mid">${num}${sparkSVG(r)}</span>
+    <span class="pc-sig">${sigLine}</span>
+    <span class="pc-foot">마지막 기록 ${last ? esc(fmtDay(dkToDs(last.dk)) + ' ' + SLOT_KO[last.slot]) : '없음'}${ans ? ' · 본인 답: ' + esc(ANSWER_KO[ans.answer]) : ''}</span>
+  </button></li>`;
+}
+function kpiHTML(res) {
+  const n = k => res.filter(r => r.status === k).length;
+  const tile = (cls, label, val, sub) => `<div class="kpi ${cls}${cls && val ? ' on' : ''}"><p class="lb">${label}</p><p class="val">${val}<small>명</small></p><p class="sub">${sub}</p></div>`;
+  return tile('', '대상자', res.length, `앱 연동 ${res.filter(r => r.person.real).length}명 · 가상 ${res.filter(r => !r.person.real).length}명`)
+    + tile('k-help', '🆘 도움 요청', n('help'), '최근 7일 안부 답')
+    + tile('k-check', '⚠ 확인 필요', n('check'), '끼니를 며칠째 거름 등')
+    + tile('k-caution', '△ 주의', n('caution'), '짠 음식·기록 감소 등');
+}
+function chartSVG(r) {
+  const W = 640, Ht = 236, x0 = 34, x1 = 632, y0 = 42, y1 = 190, n = 15, slot = (x1 - x0) / n, bw = 22;
+  const yv = v => y1 - v * (y1 - y0) / 3;
+  const days = r.days.slice(0, n).reverse();
+  let g = '';
+  [0, 1, 2, 3].forEach(v => {
+    g += `<line x1="${x0}" x2="${x1}" y1="${yv(v)}" y2="${yv(v)}" stroke="${v ? '#e7edf3' : '#c2ccd6'}" stroke-width="1"/>`
+      + `<text x="${x0 - 8}" y="${yv(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
+  });
+  const bracket = (a, b, label, strong) => {
+    const xa = x0 + a * slot + 4, xb = x0 + (b + 1) * slot - 4;
+    return `<path d="M${xa} 30V24H${xb}V30" fill="none" stroke="#c2ccd6"/><text x="${(xa + xb) / 2}" y="17" text-anchor="middle" class="wk${strong ? ' strong' : ''}">${esc(label)}</text>`;
+  };
+  g += bracket(0, 6, `그 전 7일 ${r.prev}끼`, false) + bracket(7, 13, `어제까지 7일 ${r.cur}끼`, true);
+  days.forEach((d, j) => {
+    const cx = x0 + j * slot + slot / 2, h = d.ate * (y1 - y0) / 3, dd = new Date(d.ds), today = d.i === 0;
+    const bar = h ? `<path class="bar" d="${barPath(cx - bw / 2, y1 - h, bw, h)}" fill="${barFill(d)}"${today ? ' fill-opacity="0.45"' : ''}/>`
+      : (!d.tracked && !today ? `<text x="${cx}" y="${y1 - 5}" text-anchor="middle" class="ax">–</text>` : '');
+    g += `<g class="hit" data-i="${d.i}" tabindex="0" role="img" aria-label="${esc(dayTip(d).join(', '))}">`
+      + `<rect class="hb" x="${cx - slot / 2 + 1}" y="${y0 - 8}" width="${slot - 2}" height="${y1 - y0 + 8}" fill="transparent"/>${bar}</g>`
+      + `<text x="${cx}" y="${y1 + 18}" text-anchor="middle" class="ax${today ? ' strong' : ''}">${today ? '오늘' : (dd.getMonth() + 1) + '/' + dd.getDate()}</text>`
+      + `<text x="${cx}" y="${y1 + 34}" text-anchor="middle" class="ax">${WD[dd.getDay()]}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${Ht}" role="group" aria-label="최근 15일 하루 끼니 수 막대그래프">${g}</svg>`;
+}
+function dayTip(d) {
+  const head = `${d.i === 0 ? '오늘' : fmtDay(d.ds)} ${d.ate}끼`;
+  return [head].concat(d.slots.map(c => `${SLOT_KO[c.slot]} ${CELL[c.status === 'ate' && c.order ? 'order' : c.status][1]}${c.items.length ? ' (' + c.items.join(', ') + ')' : ''}`));
+}
+function gridHTML(r) {
+  const days = r.days.slice(0, 15).reverse();
+  const head = days.map(d => { const dd = new Date(d.ds); return `<th scope="col"${d.i === 0 ? ' class="today"' : ''}>${d.i === 0 ? '오늘' : (dd.getMonth() + 1) + '/' + dd.getDate()}<br>${WD[dd.getDay()]}</th>`; }).join('');
+  const rows = SLOTS.map((s, k) => `<tr><th scope="row">${SLOT_KO[s]}</th>${days.map(d => {
+    const c = d.slots[k], m = CELL[c.status === 'ate' && c.order ? 'order' : c.status], what = c.items.join(', ');
+    return `<td class="${m[2]}" title="${esc(SLOT_KO[s] + ' ' + m[1] + (what ? ': ' + what : ''))}"><span aria-hidden="true">${m[0]}</span><span class="sr">${esc(m[1] + (what ? ', ' + what : ''))}</span></td>`;
+  }).join('')}</tr>`).join('');
+  return `<div class="gridwrap" tabindex="0" role="region" aria-label="끼니별 기록 표, 옆으로 밀어서 보기"><table class="mg"><caption class="sr">최근 15일 끼니별 기록과 하루 합계</caption>
+    <thead><tr><th scope="col">끼니</th>${head}</tr></thead>
+    <tbody>${rows}<tr class="sum"><th scope="row">합계</th>${days.map(d => `<td>${d.ate}</td>`).join('')}</tr></tbody></table></div>`;
+}
+function recentHTML(r) {
+  if (!r.entries.length) return '<p class="none">기록이 없어요</p>';
+  return `<ul class="recent">${r.entries.map(e => {
+    const chips = [];
+    if (e.kind === 'order') chips.push('<span class="chip s">배달 주문</span>');
+    if (e.hits.length) chips.push('<span class="chip b">⛔ 알레르기 재료</span>');
+    if (e.tags.includes('choke')) chips.push(`<span class="chip${r.needs.soft ? ' w' : ''}">목 막힘 주의</span>`);
+    else if (e.tags.includes('hard')) chips.push(`<span class="chip${r.needs.soft ? ' w' : ''}">씹기 힘듦</span>`);
+    if (e.tags.includes('salty')) chips.push(`<span class="chip${r.needs.lowSodium ? ' w' : ''}">짠 편</span>`);
+    if (e.tags.includes('instant')) chips.push('<span class="chip">라면·즉석</span>');
+    const what = !e.ate ? '안 먹음' : e.items.map(x => x.name).join(', ') || '먹었어요';
+    return `<li><span class="r-when">${esc(fmtDay(dkToDs(e.dk)) + ' ' + SLOT_KO[e.slot])}</span><span class="r-what">${esc(what)}</span>${chips.join('')}<span class="r-src">${esc(SRC[e.source] || '')}</span></li>`;
+  }).join('')}</ul>`;
+}
+function detailHTML(r) {
+  const p = r.person, st = STATUS[r.status];
+  const cond = r.needTags.concat(r.allergyN ? [`알레르기 ${r.allergyN}가지 거름`] : []);
+  return `<div class="d-head"><h2>${esc(p.name)} 님</h2>${isNew(r) ? '<span class="badge b-new">방금 바뀜</span>' : ''}<span class="badge ${st.cls}">${st.icon} ${st.label}</span></div>
+    <p class="d-meta">${esc([p.age ? p.age + '세' : '', p.dong, p.real ? '주문 도우미 앱 연동 (이 브라우저의 기록)' : '가상 대상자', r.since ? '기록 시작 ' + fmtDay(r.since) : ''].filter(Boolean).join(' · '))}</p>
+    <p class="d-cond"><b>식단 조건</b>${esc(cond.length ? cond.join(' · ') : '따로 없음')}</p>
+    <h3>살펴볼 점 <small>${r.sig.length}가지</small></h3>
+    ${r.sig.length ? `<ul class="sigs">${r.sig.map(s => `<li><span class="badge ${STATUS[s.level].cls}">${STATUS[s.level].icon} ${LEVEL[s.level].label}</span><span>${esc(s.report)}</span></li>`).join('')}</ul>`
+      : `<p class="none good">✓ ${r.status === 'setup' ? '아직 기록이 없어요' : '살펴볼 점이 없어요'}</p>`}
+    <h3>안부 답 <small>최근 14일</small></h3>
+    ${r.answers.length ? `<ul class="answers">${r.answers.slice(0, 5).map(a => `<li>${esc(fmtDate(a.at))} · <b class="${a.answer === 'needHelp' ? 'help' : ''}">${esc(ANSWER_KO[a.answer])}</b></li>`).join('')}</ul>` : '<p class="none">안부 답이 없어요</p>'}
+    <h3>하루 끼니 수 <small>최근 15일 · 막대에 마우스를 올리거나 Tab으로 고르면 자세히 보여요</small></h3>
+    <figure class="cf">${chartSVG(r)}
+      <figcaption class="legend"><span><i style="background:${COLOR.prev}"></i>그 전 7일</span><span><i style="background:${COLOR.cur}"></i>어제까지 7일</span><span><i style="background:${COLOR.cur};opacity:.45"></i>오늘 (진행 중)</span></figcaption></figure>
+    <h3>끼니별 기록 <small>표로 보기</small></h3>
+    ${gridHTML(r)}
+    <p class="legend">✓ 먹음 · 🛵 배달 · ✕ 안 먹음 · ? 기록 없음 · … 지금 끼니 · – 기록 시작 전</p>
+    <h3>최근 기록</h3>
+    ${recentHTML(r)}
+    <p class="d-note">기록이 없는 끼니가 굶은 끼니라는 뜻은 아니에요. 신호 기준은 시연용 값이고, 확인과 판단은 담당자가 해요.</p>`;
+}
+
+/* ---------- 새로 읽기 · 바뀐 점 알리기 ---------- */
+const state = { res: [], sel: null, cur: null, key: '', prevReal: null, changedAt: 0, flashUntil: 0, first: true };
+function refresh(reason) {
+  const now = Date.now();
+  const people = [realPerson()].concat(VIRTUAL.map(v => virtualPerson(v, now)));
+  const res = people.map(p => analyze(p, now)).sort((a, b) => b.rank - a.rank || b.sig.length - a.sig.length || a.person.name.localeCompare(b.person.name, 'ko'));
+  const real = res.find(r => r.person.real);
+  if (!state.first && state.prevReal) {
+    const before = state.prevReal;
+    const added = real.sig.filter(s => !before.rules.includes(s.rule) && LEVEL[s.level].n >= 2);
+    if (real.rank > before.rank || added.length) {
+      state.changedAt = now; state.flashUntil = now + 4500; state.sel = 'real';
+      toast(real.status === 'help' ? `${real.person.name} 님이 ‘도움이 필요해요’라고 답했어요`
+        : `${real.person.name} 님: ‘${added.length ? LEVEL[added[0].level].label : STATUS[real.status].label}’ 신호가 새로 떴어요`);
+    }
+  }
+  state.prevReal = { rank: real.rank, rules: real.sig.map(s => s.rule) };
+  state.first = false;
+  state.res = res;
+  if (!state.sel || !res.some(r => r.person.id === state.sel)) state.sel = res[0].person.id;
+  const key = JSON.stringify([state.sel, now < state.flashUntil, now - state.changedAt < 120000, res.map(r => [r.person.id, r.status, r.sig.map(s => s.report), r.cur, r.prev,
+    r.days.map(d => d.slots.map(s => s.status + (s.order ? 'o' : '') + s.items.join('')).join()).join('|'), r.answers.map(a => a.at), r.entries.map(e => e.id)])]);
+  if (key !== state.key) { render(); state.key = key; }
+  $('#liveText').textContent = `실시간 연동 · ${fmtTime(now)}:${pad(new Date(now).getSeconds())} 확인`;
+  if (reason === 'storage') { const l = $('#live'); l.classList.remove('pulse'); void l.offsetWidth; l.classList.add('pulse'); }
+}
+function render() {
+  const res = state.res, active = document.activeElement, focusId = active && active.classList && active.classList.contains('pcard') ? active.dataset.id : null;
+  $('#kpis').innerHTML = kpiHTML(res);
+  $('#listSub').textContent = `${res.length}명 · 신호가 무거운 순`;
+  $('#people').innerHTML = res.map(cardHTML).join('');
+  state.cur = res.find(r => r.person.id === state.sel) || res[0];
+  $('#detail').innerHTML = detailHTML(state.cur);
+  hideTip();
+  if (focusId) { const b = document.querySelector(`.pcard[data-id="${CSS.escape(focusId)}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+
+/* ---------- 막대 설명 (마우스·키보드) ---------- */
+function showTip(g) {
+  const d = state.cur && state.cur.days.find(x => x.i === Number(g.dataset.i));
+  if (!d) return;
+  const tip = $('#tip'), lines = dayTip(d);
+  tip.textContent = '';
+  const v = document.createElement('strong');
+  v.textContent = `${d.ate}끼`;
+  tip.appendChild(v);
+  lines.forEach((t, k) => { const s = document.createElement('span'); s.textContent = k ? t : (d.i === 0 ? '오늘' : fmtDay(d.ds)); tip.appendChild(s); });
+  tip.hidden = false;
+  tipAnchor = g;
+  placeTip();
+}
+let tipAnchor = null;
+function placeTip() {
+  const tip = $('#tip');
+  if (!tipAnchor || !tipAnchor.isConnected) { hideTip(); return; }
+  const b = tipAnchor.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px';
+  tip.style.top = (b.top - h - 8 > 8 ? b.top - h - 8 : b.bottom + 8) + 'px';
+}
+function hideTip() { tipAnchor = null; const t = $('#tip'); if (t) t.hidden = true; }
+document.addEventListener('pointerover', e => { const g = e.target.closest && e.target.closest('.hit'); if (g) showTip(g); });
+document.addEventListener('pointerout', e => { const g = e.target.closest && e.target.closest('.hit'); if (g && !(e.relatedTarget && g.contains(e.relatedTarget))) hideTip(); });
+document.addEventListener('focusin', e => { const g = e.target.closest && e.target.closest('.hit'); if (g) showTip(g); else hideTip(); });
+window.addEventListener('scroll', () => { if (tipAnchor) placeTip(); }, { passive: true });   // 스크롤하면 막대를 따라감
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pcard');
+  if (!b) return;
+  state.sel = b.dataset.id;
+  refresh('select');
+  if (innerWidth < 1000) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+let storageTimer = 0;   // 도우미가 한 번에 여러 칸을 저장해도 한 번만 다시 그림
+window.addEventListener('storage', e => {
+  if (![null, 'mealLog', 'mealState', 'orders', 'helperProfile', 'shopData'].includes(e.key)) return;
+  clearTimeout(storageTimer);
+  storageTimer = setTimeout(() => refresh('storage'), 150);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh('visible'); });
+window.addEventListener('pageshow', e => { if (e.persisted) refresh('visible'); });
+setInterval(() => refresh('poll'), 5000);
+refresh('start');
+</script>
+</body>
+</html>
