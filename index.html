@@ -27,20 +27,20 @@
   #app { max-width: 560px; margin: 0 auto; min-height: 100vh; padding-bottom: 104px; }
 
   /* 상단 바 */
-  #top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 68px; padding: 8px 12px; background: var(--bg); border-bottom: 3px solid var(--line); }
-  #top .ttl { flex: 1; font-size: 24px; font-weight: 800; white-space: nowrap; }
-  .mode { min-height: 52px; padding: 4px 12px; border-radius: 26px; border: 3px solid currentColor; background: #fff; font-size: 20px; font-weight: 800; white-space: nowrap; }
+  #top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 78px; padding: 8px 12px; background: var(--bg); border-bottom: 3px solid var(--line); }
+  #top .ttl { flex: 1; min-width: 0; font-size: 24px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mode { flex: 0 0 auto; min-height: 60px; padding: 4px 12px; border-radius: 30px; border: 3px solid currentColor; background: #fff; font-size: 22px; font-weight: 800; white-space: nowrap; }
   .mode.on { color: var(--ok); }
   .mode.off { color: #555; }
-  .gear { width: 56px; height: 56px; flex: 0 0 auto; border-radius: 14px; border: 3px solid var(--line); background: #fff; font-size: 26px; }
+  .gear { width: 60px; height: 60px; flex: 0 0 auto; border-radius: 14px; border: 3px solid var(--line); background: #fff; font-size: 26px; }
 
   main { padding: 16px; }
   h1 { font-size: 30px; line-height: 1.35; font-weight: 800; margin: 6px 0 14px; }
   h2 { font-size: 26px; font-weight: 800; margin: 4px 0 10px; }
   p { margin: 8px 0; }
   .lead { font-size: 24px; }
-  .note { font-size: 20px; color: var(--sub); }
-  .step { font-size: 20px; font-weight: 800; color: var(--sub); margin: 0; }
+  .note { font-size: 22px; color: var(--sub); }
+  .step { font-size: 22px; font-weight: 800; color: var(--sub); margin: 0; }
   .center { text-align: center; }
   .box { background: var(--card); border: 3px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
   .box ul { padding-left: 1.1em; }
@@ -50,7 +50,7 @@
   .alert.bad { background: var(--bad); color: #fff; }
   .alert.info { background: var(--soft); border: 3px solid var(--line); font-weight: 600; }
   .alert.okay { background: #e3f4e8; border: 3px solid var(--ok); color: #0f3d20; }
-  .alert.small { font-size: 20px; }
+  .alert.small { font-size: 22px; }
 
   /* 버튼 */
   .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 72px; margin: 14px 0; padding: 12px 18px; border-radius: 16px; border: 3px solid var(--line); background: #fff; color: var(--ink); font-size: 26px; font-weight: 800; text-align: center; text-decoration: none; line-height: 1.3; }
@@ -68,16 +68,16 @@
   .card > span { display: block; }
   .card.caution { border-color: var(--warn-line); }
   .card.allergy { border-color: var(--bad); }
-  .card .tag { display: inline-block; font-size: 20px; font-weight: 800; padding: 3px 12px; border-radius: 12px; margin-bottom: 6px; }
+  .card .tag { display: inline-block; font-size: 22px; font-weight: 800; padding: 3px 12px; border-radius: 12px; margin-bottom: 6px; }
   .tag.rec { background: var(--ok); color: #fff; }
   .tag.wish { background: var(--pri); color: #fff; }
   .tag.caution { background: var(--warn-bg); color: var(--warn-ink); border: 2px solid var(--warn-line); }
   .tag.allergy { background: var(--bad); color: #fff; }
   .card .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 28px; font-weight: 800; line-height: 1.3; }
   .card .pr { white-space: nowrap; }
-  .card .shop { font-size: 21px; color: var(--sub); margin-top: 2px; }
+  .card .shop { font-size: 22px; color: var(--sub); margin-top: 2px; }
   .card .why { font-size: 22px; margin-top: 8px; }
-  .card .warn { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: 21px; font-weight: 700; }
+  .card .warn { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: 22px; font-weight: 700; }
   .card.allergy .warn { background: #fde2e0; color: #7a1410; }
 
   /* 입력 */
@@ -97,20 +97,20 @@
   /* 주문 요약·상태 */
   .row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
   .row.total { border-top: 3px solid var(--line); margin-top: 6px; padding-top: 10px; font-size: 26px; font-weight: 800; }
-  .meta { font-size: 21px; color: var(--sub); margin: 6px 0; }
+  .meta { font-size: 22px; color: var(--sub); margin: 6px 0; }
   .st { display: inline-block; padding: 4px 14px; border-radius: 14px; font-size: 24px; font-weight: 800; background: #e3e9ff; color: var(--pri); }
   .st.cooking { background: #ffe9cc; color: #7a3e00; }
   .st.delivering { background: #d9f0ff; color: #0b4f7a; }
   .st.done { background: #e2e2e2; color: #333; }
-  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; font-size: 20px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; font-size: 22px; }
   .steps span { padding: 2px 10px; border-radius: 10px; border: 2px solid #bbb; color: #777; }
   .steps span.on { border-color: var(--pri); color: var(--pri); font-weight: 800; }
 
   /* 기록 */
   .meal { background: var(--card); border: 3px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 10px 0; }
-  .meal .when { font-size: 20px; color: var(--sub); }
+  .meal .when { font-size: 22px; color: var(--sub); }
   .meal .what { font-size: 23px; font-weight: 800; }
-  .chip { display: inline-block; font-size: 20px; font-weight: 800; padding: 1px 10px; border-radius: 10px; border: 2px solid var(--line); margin: 4px 6px 0 0; background: #fff; }
+  .chip { display: inline-block; font-size: 22px; font-weight: 800; padding: 1px 10px; border-radius: 10px; border: 2px solid var(--line); margin: 4px 6px 0 0; background: #fff; }
   .chip.w { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
   .chip.b { background: var(--bad); border-color: var(--bad); color: #fff; }
   pre.rep { white-space: pre-wrap; font-family: inherit; font-size: 22px; }
@@ -574,12 +574,17 @@ async function recommend() {
   const needs = needsOf(), allergies = allergySet();
   const intent = parseIntent(text);
   const evals = new Map(H.data.menus.map(m => [m.id, evalMenu(m, needs, allergies)]));
-  const wish = intent.menuId ? menuById(intent.menuId) : null;
+  let wish = intent.menuId ? menuById(intent.menuId) : null, fromCat = '';
+  if (!wish && intent.cat) {
+    // 메뉴 이름 없이 종류만 말하면(예: "치킨") 그 종류에서 가장 알맞은 메뉴를 '원하신 치킨' 카드로 보여 줌
+    const best = rankMenus(intent, needs, evals, null).find(m => { const s = shopById(m.shopId); return s && s.categoryId === intent.cat; });
+    if (best) { wish = best; fromCat = catName(intent.cat); }
+  }
   let wishCard = null, notice = '';
   if (wish) {
     const ev = evals.get(wish.id);
     if (wish.soldOut) notice = `${josa(wish.name, '은', '는')} 지금 품절이에요. 비슷한 메뉴를 골랐어요.`;
-    else wishCard = { menu: wish, ev, kind: ev.allergyHits.length ? 'allergy' : ev.cautions.length ? 'caution' : 'wish' };
+    else wishCard = { menu: wish, ev, fromCat, kind: ev.allergyHits.length ? 'allergy' : ev.cautions.length ? 'caution' : 'wish' };
   }
   const need = wishCard ? 2 : 3;
   const ranked = rankMenus(intent, needs, evals, wish);
@@ -629,9 +634,11 @@ function cardWarns(c) {
   if (c.kind === 'allergy') return [`${josa(c.ev.allergyHits.map(allergyLabel).join(', '), '이', '가')} 들어 있어요`];
   return c.ev.cautions.map(x => x.text);
 }
+function catName(id) { const c = (H.data.categories || []).find(x => x.id === id); return c ? c.name : ''; }
+function wishWord(c) { return c.fromCat ? '원하신 ' + c.fromCat : '원하신 메뉴'; }
 function cardHTML(c, i) {
-  const m = c.menu, s = shopById(m.shopId);
-  const label = { rec: '👍 추천', wish: '원하신 메뉴', caution: '⚠ 주의 · 원하신 메뉴', allergy: '⛔ 알레르기 재료 · 원하신 메뉴' }[c.kind];
+  const m = c.menu, s = shopById(m.shopId), w = wishWord(c);
+  const label = { rec: '👍 추천', wish: w, caution: '⚠ 주의 · ' + w, allergy: '⛔ 알레르기 재료 · ' + w }[c.kind];
   const warns = cardWarns(c);
   return `<button class="card ${c.kind}" data-act="pick" data-v="${i}">
     <span class="tag ${c.kind}">${label}</span>
@@ -645,7 +652,7 @@ function resultSay(r) {
   const ord = ['첫 번째', '두 번째', '세 번째'];
   const parts = [r.say];
   r.cards.forEach((c, i) => {
-    const tag = { rec: '추천 메뉴', wish: '원하신 메뉴', caution: '주의가 필요한 메뉴', allergy: '알레르기 재료가 있는 메뉴' }[c.kind];
+    const tag = { rec: '추천 메뉴', wish: wishWord(c), caution: '주의가 필요한 ' + wishWord(c), allergy: '알레르기 재료가 있는 메뉴' }[c.kind];
     parts.push(`${ord[i]}, ${tag}, ${c.menu.name}, ${won(c.menu.price)}.${c.kind === 'rec' && c.reason ? ' ' + c.reason + '.' : ''}`);
   });
   if (r.cards.length) parts.push('드시고 싶은 메뉴를 눌러 주세요.');
@@ -906,8 +913,8 @@ function render(speakIt) {
 }
 function renderTop() {
   const on = aiOn();
-  $('#top').innerHTML = `<span class="ttl">🤝 주문 도우미</span>
-    <button class="mode ${on ? 'on' : 'off'}" data-act="aiSettings" aria-label="${on ? 'AI 연결됨' : '데모 모드'}. 누르면 AI 연결 설정">${on ? '● AI 연결됨' : '○ 데모 모드'}</button>
+  $('#top').innerHTML = `<span class="ttl">주문 도우미</span>
+    <button class="mode ${on ? 'on' : 'off'}" data-act="aiSettings" aria-label="${on ? 'AI 연결됨' : '데모 모드'}. 누르면 AI 연결 설정">${on ? 'AI 연결됨' : '데모 모드'}</button>
     ${H.profile && H.data ? '<button class="gear" data-act="settings" aria-label="설정">⚙️</button>' : ''}`;
 }
 function renderBottom(s) {
@@ -1528,6 +1535,17 @@ window.addEventListener('storage', e => {
     if (['home', 'meals', 'report'].includes(curName())) render(false); else tick();
   }
 });
+
+/* 휴대폰에서 뒤로가기로 돌아오거나 다른 앱·탭에서 돌아오면 저장소를 다시 읽음 */
+function refreshFromStorage() {
+  if (!H.data) { if (curName() === 'noData') location.reload(); return; }
+  const d = readShop();
+  if (d) setShop(d);
+  H.profile = readProfile();
+  if (['home', 'meals', 'report', 'done'].includes(curName())) render(false); else { renderTop(); tick(); }
+}
+window.addEventListener('pageshow', e => { if (e.persisted) refreshFromStorage(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFromStorage(); });
 
 /* ---------- 시작 ---------- */
 function seedShopData() {

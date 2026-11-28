@@ -1371,6 +1371,19 @@ window.addEventListener('storage', e => {
   if (['home', 'orders', 'order', 'my', 'zzim'].includes(S.view)) render(); else tick();
 });
 
+/* 휴대폰에서 뒤로가기로 돌아오거나(페이지 캐시) 다른 앱·탭에서 돌아오면 저장소를 다시 읽음
+   (모바일 브라우저는 이때 storage 이벤트를 놓칠 수 있음) */
+function refreshFromStorage() {
+  setData(loadShopData());
+  const list = getOrders();
+  const fresh = list.filter(o => !knownIds.has(o.id) && o.source === 'helper');
+  list.forEach(o => knownIds.add(o.id));
+  if (fresh.length) toast(`🤝 도우미 주문이 들어왔어요 · ${fresh[0].shopName}`);
+  if (['cart', 'checkout'].includes(S.view)) tick(); else render();
+}
+window.addEventListener('pageshow', e => { if (e.persisted) refreshFromStorage(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFromStorage(); });
+
 /* ---------- 14. 시작 ---------- */
 function init() {
   setData(loadShopData());
