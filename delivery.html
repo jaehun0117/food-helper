@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<title>우리동네배달(가상)</title>
+<style>
+  :root {
+    --pri: #4c5bd4; --acc: #ff6a3d; --ink: #222; --sub: #666; --mute: #999;
+    --line: #ececec; --bg: #f3f4f6; --chip: #f1f2f6; --warn: #e0457b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 12px; line-height: 1.35; color: var(--ink); background: #e3e6ea;
+  }
+  body.lock { overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+  button[disabled] { cursor: default; }
+  input, select { font: inherit; color: inherit; }
+  #app { max-width: 480px; min-height: 100vh; margin: 0 auto; background: #fff; position: relative; }
+  #main { padding-bottom: 70px; }
+  body.has-fbar #main { padding-bottom: 110px; }
+
+  /* 상단 고정 바 */
+  #topbar { position: sticky; top: 0; z-index: 30; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; background: #fff; border-bottom: 1px solid var(--line); }
+  .logo { font-weight: 800; font-size: 13px; color: var(--pri); letter-spacing: -.3px; }
+  .logo small { font-weight: 600; color: var(--mute); font-size: 10px; }
+  .helper-btn { display: inline-flex; align-items: center; gap: 3px; padding: 5px 10px; border-radius: 14px; background: var(--acc); color: #fff; font-weight: 800; font-size: 11.5px; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+  #warn { margin: 6px 10px; padding: 6px 8px; border-radius: 6px; background: #fff4f4; color: #c33; font-size: 10.5px; }
+
+  /* 화면 머리 */
+  .vhead { position: sticky; top: 34px; z-index: 25; height: 40px; display: flex; align-items: center; gap: 4px; padding: 0 4px; background: #fff; border-bottom: 1px solid var(--line); }
+  .vhead h1 { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib { width: 30px; height: 30px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; border-radius: 6px; position: relative; }
+  .ib.back { font-size: 24px; line-height: 1; }
+  .cnt { position: absolute; top: 1px; right: -1px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--acc); color: #fff; font-size: 9px; line-height: 14px; text-align: center; font-weight: 800; }
+  .ptitle { padding: 10px 10px 4px; font-size: 16px; font-weight: 800; }
+
+  /* 홈 */
+  .addr { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 2px 10px; }
+  .addr > button { font-size: 12px; }
+  .addr b { font-size: 13px; }
+  .search { display: flex; align-items: center; gap: 6px; height: 32px; margin: 4px 10px 8px; width: calc(100% - 20px); padding: 0 12px; border: 1.5px solid var(--pri); border-radius: 16px; color: var(--mute); font-size: 11.5px; }
+  .live { display: flex; align-items: center; gap: 6px; width: calc(100% - 20px); margin: 0 10px 8px; padding: 7px 10px; border-radius: 8px; background: #f4f5ff; border: 1px solid #dfe3ff; font-size: 11.5px; }
+  .live .lv-t { flex: 1; min-width: 0; }
+  .banner { position: relative; margin: 0 10px; height: 84px; border-radius: 8px; overflow: hidden; }
+  .bn-track { display: flex; height: 100%; transition: transform .45s; }
+  .bn { flex: 0 0 100%; padding: 10px 14px; color: #fff; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .bn b { font-size: 15px; letter-spacing: -.3px; }
+  .bn span { font-size: 10.5px; opacity: .92; }
+  .bn-num { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.35); color: #fff; font-size: 9.5px; padding: 1px 7px; border-radius: 8px; pointer-events: none; }
+  .sec { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 10px 2px; }
+  .sec h2 { font-size: 13.5px; font-weight: 800; letter-spacing: -.2px; }
+  .more { font-size: 10.5px; color: var(--mute); }
+  .hs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px; scrollbar-width: none; }
+  .hs::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+  .cp { flex: 0 0 auto; width: 140px; border: 1px dashed #f0a58a; background: #fff8f5; border-radius: 6px; padding: 6px 7px; display: flex; flex-direction: column; gap: 2px; }
+  .cp .amt { color: var(--acc); font-weight: 800; font-size: 13px; }
+  .cp .t { font-size: 10.5px; font-weight: 700; }
+  .cp .c { font-size: 9.5px; color: var(--mute); }
+  .cpb, .cpb2 { font-size: 10.5px; font-weight: 800; border: 1px solid var(--acc); color: var(--acc); border-radius: 4px; padding: 2px 6px; text-align: center; background: #fff; }
+  .cpb { margin-top: 3px; }
+  .cpb.got, .cpb2.got { border-color: #ccc; color: #aaa; }
+  .cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 2px; padding: 8px 6px 2px; }
+  .cat { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; padding: 3px 0; text-align: center; letter-spacing: -.3px; }
+  .cat i { font-style: normal; width: 36px; height: 36px; border-radius: 11px; background: var(--chip); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .cat.dim { color: #9a9a9a; }
+  .cat.dim i { opacity: .7; }
+  .pop { flex: 0 0 auto; width: 92px; display: flex; flex-direction: column; gap: 1px; font-size: 10.5px; }
+  .pop i { font-style: normal; height: 70px; border-radius: 6px; background: var(--chip); display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 3px; }
+  .pop b, .pop span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pop b { font-size: 11px; }
+  .pop span { color: var(--mute); font-size: 9.5px; }
+  .pop em { font-style: normal; font-weight: 800; }
+  .chips { display: flex; gap: 4px; overflow-x: auto; padding: 5px 10px; scrollbar-width: none; background: #fff; }
+  .chip { flex: 0 0 auto; font-size: 10.5px; padding: 3px 9px; border: 1px solid #ddd; border-radius: 12px; background: #fff; color: #444; white-space: nowrap; }
+  .chip.on { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 700; }
+
+  /* 가게 카드 */
+  .shop { display: flex; gap: 9px; width: 100%; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  .thumb { flex: 0 0 66px; height: 66px; border-radius: 7px; background: var(--chip); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .sinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .shop .nm { font-size: 13px; font-weight: 800; }
+  .meta { display: block; font-size: 10.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta.reps { color: var(--mute); }
+  .star { color: #f5a623; font-weight: 800; }
+  .heart { color: var(--warn); }
+  .bdgs { display: block; margin-top: 2px; }
+  .bdg { display: inline-block; font-size: 9.5px; padding: 0 4px; border-radius: 3px; border: 1px solid #ccd; color: #557; margin-right: 2px; line-height: 15px; font-weight: 600; vertical-align: middle; }
+  .bdg.cpn { border-color: #f3b29c; color: var(--acc); }
+  .bdg.hot { border-color: #ff8a65; color: #ff5722; margin-right: 4px; }
+  .bdg.helper { border-color: var(--acc); background: var(--acc); color: #fff; }
+  .foot { padding: 14px 10px 20px; font-size: 9.5px; color: #aaa; line-height: 1.55; background: #fafafa; border-top: 1px solid var(--line); margin-top: 12px; }
+  .empty { padding: 46px 20px; text-align: center; color: var(--mute); font-size: 12px; line-height: 1.8; }
+  .empty .btn2 { margin-top: 8px; }
+
+  /* 가게 상세 */
+  .shead { padding: 10px; text-align: center; border-bottom: 8px solid var(--bg); }
+  .sh-thumb { height: 96px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 46px; margin-bottom: 8px; }
+  .sh-nm { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+  .sh-rt { font-size: 11px; color: var(--sub); margin: 3px 0 7px; }
+  .sh-btns { display: flex; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .sh-btns button { flex: 1; padding: 6px 0; font-size: 11px; text-align: center; border-left: 1px solid var(--line); }
+  .sh-btns button:first-child { border-left: 0; }
+  .sh-info { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+  .sh-info th { width: 84px; color: var(--mute); font-weight: 400; padding: 2px 0; vertical-align: top; }
+  .sh-info td { padding: 2px 0; }
+  .tiny { font-size: 10px; color: var(--mute); border: 1px solid #ddd; border-radius: 3px; padding: 1px 5px; background: #fff; }
+  .cpbox { display: flex; flex-direction: column; gap: 4px; margin: 8px 10px 0; }
+  .cpline { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px dashed #f0a58a; background: #fff8f5; border-radius: 6px; padding: 6px 8px; font-size: 11px; }
+  .cpline b { color: var(--acc); }
+  .notice { margin: 8px 10px; padding: 7px 8px; background: #fafafa; border: 1px solid #eee; border-radius: 6px; font-size: 10.5px; color: #555; }
+  .notice .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .notice .tiny { margin-top: 3px; }
+  .stabs { position: sticky; top: 74px; z-index: 20; height: 37px; display: flex; background: #fff; border-bottom: 1px solid var(--line); }
+  .stabs button { flex: 1; height: 36px; text-align: center; font-size: 12px; color: #888; border-bottom: 2px solid transparent; }
+  .stabs button.on { color: var(--ink); font-weight: 800; border-bottom-color: var(--ink); }
+  .secnav { position: sticky; top: 111px; z-index: 19; border-bottom: 1px solid var(--line); }
+  .msec h3 { padding: 12px 10px 4px; font-size: 13px; font-weight: 800; }
+  .mrow { display: flex; gap: 8px; width: 100%; padding: 9px 10px; border-bottom: 1px solid var(--line); align-items: flex-start; }
+  .mrow .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mrow .nm { font-size: 12.5px; font-weight: 800; }
+  .mrow .ds { font-size: 10.5px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mrow .pr { font-size: 12px; font-weight: 800; }
+  .mrow .mini { font-size: 10px; color: var(--mute); }
+  .mthumb { flex: 0 0 62px; height: 62px; border-radius: 6px; background: var(--chip); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .mrow.sold { opacity: .45; }
+  .rv { padding: 12px 10px; }
+  .rv-top { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+  .rv-score { font-size: 28px; font-weight: 800; text-align: center; }
+  .rv-bars { flex: 1; }
+  .rv-bar { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--mute); }
+  .rv-bar i { flex: 1; height: 5px; background: #eee; border-radius: 3px; overflow: hidden; display: block; }
+  .rv-bar i b { display: block; height: 100%; background: #f5a623; }
+
+  /* 시트·모달·토스트 */
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+  #modal { z-index: 70; align-items: center; }
+  .sheet { width: 100%; max-width: 480px; max-height: 88vh; overflow: auto; background: #fff; border-radius: 12px 12px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .sh-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--mute); }
+  .mhero { height: 120px; border-radius: 8px; background: var(--chip); display: flex; align-items: center; justify-content: center; font-size: 56px; margin: 4px 0 8px; }
+  .mname { font-size: 16px; font-weight: 800; }
+  .mdesc { font-size: 11px; color: var(--sub); margin: 3px 0 8px; }
+  .mline { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid #ddd; border-radius: 6px; background: #fff; }
+  .stepper button { width: 30px; height: 28px; text-align: center; font-size: 15px; }
+  .stepper b { min-width: 24px; text-align: center; }
+  .stepper.sm button { width: 26px; height: 24px; font-size: 13px; }
+  details.nut { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 10px; color: var(--sub); }
+  details.nut summary { cursor: pointer; color: var(--mute); font-size: 10px; }
+  .nut table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  .nut td { border: 1px solid #eee; padding: 2px 4px; font-size: 9.5px; }
+  .nut td:nth-child(odd) { background: #fafafa; color: var(--mute); width: 18%; }
+  .modal { width: 86%; max-width: 340px; background: #fff; border-radius: 10px; padding: 16px 14px 10px; }
+  .modal h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 6px; }
+  .modal p { font-size: 11.5px; color: var(--sub); line-height: 1.5; }
+  .mbtns { display: flex; gap: 6px; margin-top: 14px; }
+  .mbtns button { flex: 1; height: 36px; border-radius: 6px; text-align: center; font-weight: 700; background: #f0f0f0; }
+  .mbtns .pri { background: var(--pri); color: #fff; }
+  .mbtns .danger { background: var(--warn); color: #fff; }
+  #toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: rgba(30,30,30,.92); color: #fff; font-size: 11.5px; padding: 7px 13px; border-radius: 16px; max-width: 86%; text-align: center; z-index: 80; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #toast.show { opacity: 1; }
+
+  /* 하단 버튼·탭 */
+  .fbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; padding: 7px 10px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); z-index: 45; }
+  .fbtn { width: 100%; height: 42px; border-radius: 8px; background: var(--pri); color: #fff; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .fbtn[disabled] { background: #c9ccd6; }
+  .fbtn .cb { background: #fff; color: var(--pri); border-radius: 9px; min-width: 18px; padding: 0 4px; font-size: 11px; line-height: 18px; text-align: center; }
+  .lack { font-size: 10.5px; color: var(--warn); text-align: center; margin-bottom: 5px; }
+  #nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: calc(52px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); display: flex; z-index: 40; }
+  #nav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10px; color: #888; position: relative; }
+  #nav button i { font-style: normal; font-size: 17px; filter: grayscale(1); opacity: .55; }
+  #nav button.on { color: var(--ink); font-weight: 800; }
+  #nav button.on i { filter: none; opacity: 1; }
+  #nav .cnt { top: 4px; right: calc(50% - 22px); }
+
+  /* 장바구니·주문 */
+  .box { padding: 10px; border-bottom: 8px solid var(--bg); }
+  .box h3 { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
+  .box h3 small { font-weight: 400; color: var(--mute); font-size: 10.5px; }
+  .seg { display: flex; margin: 8px 10px; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+  .seg button { flex: 1; padding: 7px 0; text-align: center; font-size: 11.5px; color: #999; }
+  .seg button.on { background: var(--ink); color: #fff; font-weight: 700; }
+  .cshop { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; }
+  .cline { padding: 8px 0; border-top: 1px solid var(--line); }
+  .cl-top { display: flex; justify-content: space-between; gap: 6px; }
+  .cl-top .x { color: #aaa; font-size: 12px; padding: 0 4px; }
+  .cl-sub { font-size: 10.5px; color: var(--mute); margin: 2px 0 4px; }
+  .cl-bot { display: flex; justify-content: space-between; align-items: center; }
+  .addmore { width: 100%; padding: 8px 0 2px; text-align: center; font-size: 11.5px; color: var(--pri); border-top: 1px solid var(--line); }
+  .sum { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 2px 0; }
+  .sum.sub { color: var(--sub); }
+  .sum.tot { font-size: 13.5px; font-weight: 800; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; }
+  .legal { font-size: 9.5px; color: var(--mute); line-height: 1.5; margin-top: 5px; }
+  .legal.center { text-align: center; }
+  .pad { padding: 6px 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .lb { display: block; font-size: 10.5px; color: var(--sub); margin: 7px 0 3px; }
+  .fld { width: 100%; height: 30px; border: 1px solid #ddd; border-radius: 5px; padding: 0 8px; font-size: 11.5px; background: #fff; }
+  .fld + .fld { margin-top: 5px; }
+  .ck { display: flex; align-items: center; gap: 5px; font-size: 11px; margin-top: 6px; }
+  .ck.big { font-size: 12px; }
+  .radio { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border: 1px solid #e3e3e3; border-radius: 6px; margin-bottom: 4px; font-size: 11.5px; cursor: pointer; }
+  .radio.on { border-color: var(--pri); background: #f4f5ff; font-weight: 700; }
+  .radio.dis { color: #aaa; background: #fafafa; cursor: default; }
+  .err { color: var(--warn); font-size: 10.5px; margin-top: 3px; font-weight: 700; }
+  .btn2 { display: inline-block; padding: 7px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 11.5px; background: #fff; text-align: center; }
+  .btn2.sm { padding: 4px 8px; font-size: 10.5px; }
+  .btn2.danger { border-color: var(--warn); color: var(--warn); font-weight: 700; }
+  .btn2[disabled] { color: #bbb; }
+  .btns { display: flex; gap: 6px; }
+  .btns .btn2 { flex: 1; }
+  .o-top { display: flex; align-items: center; gap: 6px; font-size: 10.5px; }
+  .o-shop { font-size: 15px; font-weight: 800; margin: 5px 0 2px; }
+  .o-st { font-size: 11.5px; margin-top: 4px; }
+  .next { width: 100%; margin-top: 8px; }
+  .hnote { margin-top: 8px; padding: 6px 8px; background: #fff6f2; border: 1px solid #ffd9c9; border-radius: 6px; font-size: 11px; }
+  .st { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 9px; background: #eef1ff; color: var(--pri); white-space: nowrap; }
+  .st.cooking { background: #fff3e6; color: #d9731a; }
+  .st.delivering { background: #e6f6ff; color: #1a7fbf; }
+  .st.done { background: #eee; color: #777; }
+  .prog { display: flex; margin: 10px 0 6px; }
+  .stp { flex: 1; text-align: center; font-size: 10px; color: #aaa; position: relative; padding-top: 17px; }
+  .stp::before { content: ""; position: absolute; top: 3px; left: 50%; width: 11px; height: 11px; border-radius: 50%; background: #ddd; transform: translateX(-50%); z-index: 1; }
+  .stp::after { content: ""; position: absolute; top: 8px; left: -50%; width: 100%; height: 2px; background: #ddd; }
+  .stp:first-child::after { display: none; }
+  .stp.on { color: var(--pri); font-weight: 800; }
+  .stp.on::before, .stp.on::after { background: var(--pri); }
+  .stp.cur::before { box-shadow: 0 0 0 3px rgba(76,91,212,.25); }
+  .ocard { margin: 8px 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .ocard.helper { border-color: #ffc9b3; background: #fffaf8; }
+  .ocard-main { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 10px 7px; }
+  .oc-top { display: flex; align-items: center; gap: 5px; font-size: 10.5px; flex-wrap: wrap; }
+  .oc-shop { font-size: 13px; font-weight: 800; margin-top: 2px; }
+  .oc-items { font-size: 11px; color: var(--sub); }
+  .oc-sum { font-size: 11px; }
+  .oc-note { font-size: 10.5px; color: var(--acc); }
+  .oc-btns { display: flex; gap: 6px; padding: 0 10px 9px; }
+  .oc-btns .btn2 { flex: 1; }
+  .warnline { margin: 4px 10px; padding: 6px 8px; border-radius: 6px; background: #fff4f4; color: #c33; font-size: 10.5px; }
+  .mute { color: var(--mute); }
+  .small { font-size: 10px; }
+
+  /* 검색·마이 */
+  .sinput { flex: 1; min-width: 0; height: 30px; border: 1.5px solid var(--pri); border-radius: 15px; padding: 0 12px; font-size: 12px; outline: none; }
+  .kw { list-style: none; columns: 2; padding: 4px 10px; }
+  .kw button { width: 100%; padding: 6px 0; font-size: 12px; }
+  .kw b { color: var(--pri); margin-right: 6px; }
+  .srow { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .srow .se { font-size: 22px; width: 36px; text-align: center; }
+  .sr-i { flex: 1; min-width: 0; font-size: 12px; }
+  .sr-p { font-weight: 800; font-size: 12px; }
+  .prof { display: flex; gap: 10px; align-items: center; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--chip); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .mygrid { display: flex; margin: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .mygrid button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 0; font-size: 10.5px; border-left: 1px solid var(--line); }
+  .mygrid button:first-child { border-left: 0; }
+  .mylist button { display: flex; justify-content: space-between; width: 100%; padding: 11px 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <span class="logo">🛵 우리동네배달<small>(가상)</small></span>
+    <a class="helper-btn" href="index.html" target="_top" data-guide="go-helper">🤝 도우미로 주문하기</a>
+  </header>
+  <div id="warn" hidden></div>
+  <main id="main"><noscript><p class="empty">이 페이지는 자바스크립트가 필요해요.</p></noscript></main>
+  <nav id="nav" aria-label="하단 메뉴">
+    <button data-act="tab" data-v="home" data-tab="home" data-guide="tab:home"><i>🏠</i>홈</button>
+    <button data-act="tab" data-v="search" data-tab="search" data-guide="tab:search"><i>🔍</i>검색</button>
+    <button data-act="tab" data-v="zzim" data-tab="zzim" data-guide="tab:zzim"><i>💗</i>찜</button>
+    <button data-act="tab" data-v="orders" data-tab="orders" data-guide="tab:orders"><i>🧾</i>주문내역<span class="cnt" id="navCnt" hidden></span></button>
+    <button data-act="tab" data-v="my" data-tab="my" data-guide="tab:my"><i>👤</i>마이</button>
+  </nav>
+</div>
+<div id="sheet" class="overlay" hidden></div>
+<div id="modal" class="overlay" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ==================================================================
+   우리동네배달(가상) — 도우미(index.html) 시연용 가상 지역 공공배달앱
+   한 파일 · 외부 라이브러리/서버/API 키 없음 · 데이터는 localStorage
+   ------------------------------------------------------------------
+   ■ localStorage 키
+     shopData : 첫 실행 때 이 파일이 저장. 저장된 version이 SEED_VERSION보다
+                낮으면 다시 저장(orders는 건드리지 않음)
+     orders   : 배열. 이 앱과 도우미가 함께 추가. 화면은 createdAt 최신순 정렬
+   ■ 도우미가 orders에 주문을 넣을 때
+     필수: id(겹치지 않는 문자열), createdAt(Date.now()), shopId, items[{menuId, qty}]
+     선택: source:"helper", shopName, items[].name/price, itemsTotal, deliveryFee,
+           discount, total, couponId, payment, address, request, skipSec,
+           helper:{ said, note }   ← "고혈압이라서" 같은 건강 이유는 넣지 않기
+     저장 직전에 orders를 다시 읽고 push → 저장 (다른 페이지가 넣은 주문 보호)
+   ■ 주문 상태는 저장하지 않음 → orderStatus(order, shopData.orderFlow)로 계산
+   ■ data-guide 이름표 (도우미 단계 안내용)
+     go-helper · search · back · category:<id> · shop:<id> · menu:<id>
+     qty-plus · qty-minus · add-cart · cart · cart-icon · cart-plus:<menuId>
+     checkout · pay:<id> · agree · order-submit · tab:<home|search|zzim|orders|my>
+     order:<id> · next-step:<id> · demo-reset
+   ■ 주소로 바로 열기: #/shop/s3 · #/category/juk · #/orders · #/order/<id> 등
+   ■ 가게·메뉴·가격·영양·쿠폰 수치는 모두 시연용 가상 데이터(실측·DB 대조 안 함)
+     알레르기 태그는 식약처 알레르기 유발식품 표시 대상 품목명 + 참깨·들깨
+     메뉴 tags 어휘: 국물 면 밥 죽 튀김 고기 생선 반찬 사이드 음료 계란 달콤 인기
+   ================================================================== */
+
+const KEY_SHOP = 'shopData';
+const KEY_ORDERS = 'orders';
+const KEY_BROKEN = 'orders_broken';
+const SEED_VERSION = 1;
+
+/* ---------- 1. 시드 데이터 (shopData) ---------- */
+function seedData() {
+  return {
+    version: SEED_VERSION,
+    appName: '우리동네배달(가상)',
+    notice: '가게·메뉴·가격·영양정보·쿠폰은 모두 시연용 가상 데이터입니다.',
+    demoCustomer: { name: '홍길동', address: '가상시 행복동 12-3', phone: '010-0000-0000' },
+
+    categories: [
+      { id: 'chinese', name: '중식', icon: '🥡' },
+      { id: 'gukbap', name: '국밥', icon: '🍲' },
+      { id: 'juk', name: '죽', icon: '🥣' },
+      { id: 'chicken', name: '치킨', icon: '🍗' },
+      { id: 'bunsik', name: '분식', icon: '🍢' },
+      { id: 'baekban', name: '백반', icon: '🍚' },
+      { id: 'pizza', name: '피자', icon: '🍕' },
+      { id: 'jokbal', name: '족발·보쌈', icon: '🍖' },
+      { id: 'jjim', name: '찜·탕', icon: '🥘' },
+      { id: 'sushi', name: '회·초밥', icon: '🍣' },
+      { id: 'meat', name: '고기·구이', icon: '🥩' },
+      { id: 'cafe', name: '카페·디저트', icon: '🍰' },
+      { id: 'burger', name: '버거', icon: '🍔' },
+      { id: 'dosirak', name: '도시락', icon: '🍱' },
+      { id: 'asian', name: '아시안', icon: '🍜' },
+      { id: 'late', name: '야식', icon: '🌙' }
+    ],
+
+    // badges·notice는 화면 장식용 필드
+    shops: [
+      { id: 's1', name: '행복반점', categoryId: 'chinese', deliveryMin: 30, deliveryMax: 45, deliveryFee: 3000, minOrder: 14000, rating: 4.6, reviewCount: 812,
+        badges: ['포장가능'], notice: '안녕하세요, 행복반점입니다. 저녁 6~8시에는 주문이 몰려 배달이 10~20분 늦어질 수 있습니다. 짬뽕 국물이 뜨거우니 받으실 때 조심하세요. 단무지·양파 추가는 요청사항에 적어 주세요. (가상 공지)' },
+      { id: 's2', name: '가마솥국밥', categoryId: 'gukbap', deliveryMin: 25, deliveryMax: 40, deliveryFee: 2000, minOrder: 10000, rating: 4.8, reviewCount: 1204,
+        badges: ['1인분', '포장가능'], notice: '매일 아침 가마솥에 육수를 새로 끓입니다. 국밥의 다대기·새우젓은 따로 나가니 간은 직접 맞춰 드세요. 공기밥이 더 필요하시면 메뉴에서 추가해 주세요. (가상 공지)' },
+      { id: 's3', name: '온기죽집', categoryId: 'juk', deliveryMin: 30, deliveryMax: 50, deliveryFee: 2500, minOrder: 10000, rating: 4.9, reviewCount: 640,
+        badges: ['1인분', '부드러운 메뉴'], notice: '모든 죽은 주문을 받은 뒤 바로 쑤어 보내 드립니다. 간을 약하게 하니 장조림·동치미와 함께 드시면 좋아요. 흰죽은 간장이 따로 나갑니다. (가상 공지)' },
+      { id: 's4', name: '바삭치킨', categoryId: 'chicken', deliveryMin: 40, deliveryMax: 60, deliveryFee: 3000, minOrder: 18000, rating: 4.5, reviewCount: 2310,
+        badges: ['포장가능'], notice: '치킨은 주문 후 튀기기 시작해 40분 넘게 걸릴 수 있습니다. 반반치킨은 오늘 재료가 떨어져 품절입니다. 치킨무가 더 필요하면 사이드에서 추가해 주세요. (가상 공지)' },
+      { id: 's5', name: '골목분식', categoryId: 'bunsik', deliveryMin: 20, deliveryMax: 35, deliveryFee: 2000, minOrder: 10000, rating: 4.7, reviewCount: 1876,
+        badges: ['1인분'], notice: '떡볶이는 밀떡만 씁니다. 튀김모둠은 기름을 갈아서 오늘은 품절입니다. 김밥은 한 줄씩 주문할 수 있어요. (가상 공지)' },
+      { id: 's6', name: '동네밥상', categoryId: 'baekban', deliveryMin: 25, deliveryMax: 40, deliveryFee: 2000, minOrder: 9000, rating: 4.7, reviewCount: 958,
+        badges: ['1인분', '집밥'], notice: '날마다 바뀌는 기본 반찬 3가지가 함께 나갑니다. 순두부찌개는 순한맛으로 나가요. 밥은 고슬고슬하게 짓습니다. (가상 공지)' }
+    ],
+
+    // 영양 수치는 주문 1개(1그릇·1마리) 전체 기준의 가상 추정치
+    menus: [
+      // s1 행복반점
+      { id: 's1-01', shopId: 's1', section: '대표 메뉴', name: '짜장면', price: 7000, sodiumMg: 2400, sugarG: 15, kcal: 790, allergens: ['밀', '대두', '돼지고기'], soft: false, spicy: 0, tags: ['면', '인기'], serves: 1, desc: '춘장에 볶은 돼지고기·양파 소스를 올린 기본 짜장면', soldOut: false },
+      { id: 's1-02', shopId: 's1', section: '대표 메뉴', name: '간짜장', price: 8500, sodiumMg: 2600, sugarG: 17, kcal: 850, allergens: ['밀', '대두', '돼지고기', '알류'], soft: false, spicy: 0, tags: ['면'], serves: 1, desc: '주문 즉시 볶은 짜장 소스를 따로 담고 계란프라이를 올려요', soldOut: false },
+      { id: 's1-03', shopId: 's1', section: '식사류', name: '짬뽕', price: 9000, sodiumMg: 4000, sugarG: 10, kcal: 690, allergens: ['밀', '대두', '돼지고기', '오징어', '새우', '조개류'], soft: false, spicy: 2, tags: ['국물', '면', '인기'], serves: 1, desc: '해물을 넣은 얼큰한 국물면', soldOut: false },
+      { id: 's1-04', shopId: 's1', section: '식사류', name: '우동', price: 8500, sodiumMg: 3200, sugarG: 6, kcal: 560, allergens: ['밀', '대두', '알류', '오징어', '새우', '조개류'], soft: true, spicy: 0, tags: ['국물', '면'], serves: 1, desc: '해물로 맑게 끓인 국물에 부드러운 우동면', soldOut: false },
+      { id: 's1-05', shopId: 's1', section: '식사류', name: '볶음밥', price: 8500, sodiumMg: 1600, sugarG: 4, kcal: 780, allergens: ['알류', '대두', '밀', '돼지고기', '새우'], soft: false, spicy: 0, tags: ['밥'], serves: 1, desc: '새우·계란을 넣고 볶은 밥, 짜장 소스 곁들임', soldOut: false },
+      { id: 's1-06', shopId: 's1', section: '식사류', name: '마파두부덮밥', price: 9000, sodiumMg: 2100, sugarG: 6, kcal: 650, allergens: ['대두', '돼지고기', '밀'], soft: true, spicy: 2, tags: ['밥'], serves: 1, desc: '부드러운 두부를 매콤한 고기 소스에 볶아 올린 덮밥', soldOut: false },
+      { id: 's1-07', shopId: 's1', section: '요리류', name: '탕수육(소)', price: 16000, sodiumMg: 1300, sugarG: 38, kcal: 1150, allergens: ['돼지고기', '밀', '대두'], soft: false, spicy: 0, tags: ['고기', '튀김', '인기'], serves: 2, desc: '바삭하게 튀긴 돼지고기와 새콤달콤한 소스 (2인분)', soldOut: false },
+      { id: 's1-08', shopId: 's1', section: '요리류', name: '군만두(8개)', price: 6000, sodiumMg: 900, sugarG: 3, kcal: 520, allergens: ['밀', '돼지고기', '대두'], soft: false, spicy: 0, tags: ['튀김'], serves: 1, desc: '고기 소를 넣어 바삭하게 구운 만두 8개', soldOut: false },
+      { id: 's1-09', shopId: 's1', section: '음료', name: '콜라 500ml', price: 2000, sodiumMg: 20, sugarG: 54, kcal: 216, allergens: [], soft: false, spicy: 0, tags: ['음료'], serves: 1, desc: '탄산음료 500ml', soldOut: false },
+
+      // s2 가마솥국밥
+      { id: 's2-01', shopId: 's2', section: '국밥', name: '돼지국밥', price: 10000, sodiumMg: 2900, sugarG: 3, kcal: 620, allergens: ['돼지고기', '새우'], soft: false, spicy: 0, tags: ['국물', '밥', '인기'], serves: 1, desc: '진하게 우린 돼지뼈 육수에 고기를 듬뿍, 새우젓 따로', soldOut: false },
+      { id: 's2-02', shopId: 's2', section: '국밥', name: '순대국밥', price: 10000, sodiumMg: 3100, sugarG: 3, kcal: 680, allergens: ['돼지고기', '대두', '새우'], soft: false, spicy: 1, tags: ['국물', '밥'], serves: 1, desc: '순대와 머리고기를 넣은 국밥, 다대기 따로', soldOut: false },
+      { id: 's2-03', shopId: 's2', section: '국밥', name: '맑은소고기국밥', price: 11000, sodiumMg: 1800, sugarG: 4, kcal: 480, allergens: ['쇠고기', '대두'], soft: false, spicy: 0, tags: ['국물', '밥'], serves: 1, desc: '무와 소고기로 맑게 끓여 덜 짜게 낸 국밥', soldOut: false },
+      { id: 's2-04', shopId: 's2', section: '국밥', name: '뼈해장국', price: 10000, sodiumMg: 3300, sugarG: 5, kcal: 750, allergens: ['돼지고기', '대두', '밀', '들깨'], soft: false, spicy: 2, tags: ['국물', '밥'], serves: 1, desc: '돼지 등뼈와 우거지에 들깨가루를 올린 얼큰한 해장국', soldOut: false },
+      { id: 's2-05', shopId: 's2', section: '수육·사이드', name: '수육(소)', price: 15000, sodiumMg: 1100, sugarG: 2, kcal: 690, allergens: ['돼지고기', '새우'], soft: false, spicy: 0, tags: ['고기'], serves: 2, desc: '삶은 돼지 수육, 새우젓·부추무침 곁들임 (2인분)', soldOut: false },
+      { id: 's2-06', shopId: 's2', section: '수육·사이드', name: '계란찜', price: 4000, sodiumMg: 600, sugarG: 1, kcal: 180, allergens: ['알류'], soft: true, spicy: 0, tags: ['사이드', '계란'], serves: 1, desc: '뚝배기에 폭신하게 찐 계란찜', soldOut: false },
+      { id: 's2-07', shopId: 's2', section: '수육·사이드', name: '공기밥', price: 1000, sodiumMg: 0, sugarG: 0, kcal: 300, allergens: [], soft: false, spicy: 0, tags: ['밥'], serves: 1, desc: '공기밥 1개 추가', soldOut: false },
+      { id: 's2-08', shopId: 's2', section: '음료', name: '식혜', price: 3000, sodiumMg: 30, sugarG: 32, kcal: 150, allergens: [], soft: false, spicy: 0, tags: ['음료'], serves: 1, desc: '달콤한 식혜 1병 (340ml)', soldOut: false },
+
+      // s3 온기죽집
+      { id: 's3-01', shopId: 's3', section: '죽', name: '전복죽', price: 14000, sodiumMg: 1300, sugarG: 2, kcal: 420, allergens: ['조개류', '참깨'], soft: true, spicy: 0, tags: ['죽', '인기'], serves: 1, desc: '전복 내장으로 고소하게 끓인 죽', soldOut: false },
+      { id: 's3-02', shopId: 's3', section: '죽', name: '소고기야채죽', price: 11000, sodiumMg: 1100, sugarG: 3, kcal: 400, allergens: ['쇠고기', '참깨'], soft: true, spicy: 0, tags: ['죽'], serves: 1, desc: '소고기와 잘게 썬 채소를 넣은 담백한 죽', soldOut: false },
+      { id: 's3-03', shopId: 's3', section: '죽', name: '단호박죽', price: 10000, sodiumMg: 400, sugarG: 26, kcal: 380, allergens: [], soft: true, spicy: 0, tags: ['죽', '달콤'], serves: 1, desc: '단호박을 곱게 갈아 달콤하게 쑨 죽', soldOut: false },
+      { id: 's3-04', shopId: 's3', section: '죽', name: '팥죽', price: 10000, sodiumMg: 450, sugarG: 30, kcal: 450, allergens: [], soft: true, spicy: 0, tags: ['죽', '달콤'], serves: 1, desc: '팥을 곱게 갈아 새알심을 넣은 달달한 팥죽', soldOut: false },
+      { id: 's3-05', shopId: 's3', section: '죽', name: '흰죽', price: 7000, sodiumMg: 150, sugarG: 0, kcal: 260, allergens: [], soft: true, spicy: 0, tags: ['죽'], serves: 1, desc: '간을 거의 하지 않은 흰쌀죽 (간장 따로)', soldOut: false },
+      { id: 's3-06', shopId: 's3', section: '죽', name: '버섯죽', price: 11000, sodiumMg: 1000, sugarG: 2, kcal: 360, allergens: ['대두', '참깨'], soft: true, spicy: 0, tags: ['죽'], serves: 1, desc: '표고·느타리버섯을 넣은 향긋한 죽', soldOut: false },
+      { id: 's3-07', shopId: 's3', section: '반찬', name: '장조림', price: 3000, sodiumMg: 900, sugarG: 6, kcal: 120, allergens: ['쇠고기', '대두', '밀', '알류'], soft: false, spicy: 0, tags: ['반찬'], serves: 1, desc: '소고기·메추리알 장조림 한 통', soldOut: false },
+      { id: 's3-08', shopId: 's3', section: '반찬', name: '동치미', price: 2000, sodiumMg: 800, sugarG: 3, kcal: 30, allergens: [], soft: false, spicy: 0, tags: ['국물', '반찬'], serves: 1, desc: '시원한 동치미 한 그릇', soldOut: false },
+
+      // s4 바삭치킨
+      { id: 's4-01', shopId: 's4', section: '치킨', name: '후라이드치킨', price: 20000, sodiumMg: 3000, sugarG: 4, kcal: 2400, allergens: ['닭고기', '밀', '대두'], soft: false, spicy: 0, tags: ['튀김', '인기'], serves: 2, desc: '한 마리를 통째로 튀긴 기본 후라이드 (2인분)', soldOut: false },
+      { id: 's4-02', shopId: 's4', section: '치킨', name: '양념치킨', price: 21000, sodiumMg: 3800, sugarG: 60, kcal: 2800, allergens: ['닭고기', '밀', '대두', '토마토'], soft: false, spicy: 1, tags: ['튀김', '인기'], serves: 2, desc: '달콤매콤한 양념을 버무린 치킨 한 마리 (2인분)', soldOut: false },
+      { id: 's4-03', shopId: 's4', section: '치킨', name: '간장치킨', price: 21000, sodiumMg: 4200, sugarG: 35, kcal: 2600, allergens: ['닭고기', '밀', '대두'], soft: false, spicy: 0, tags: ['튀김'], serves: 2, desc: '마늘 간장 소스를 입힌 치킨 한 마리 (2인분)', soldOut: false },
+      { id: 's4-04', shopId: 's4', section: '치킨', name: '순살후라이드', price: 22000, sodiumMg: 3200, sugarG: 4, kcal: 2300, allergens: ['닭고기', '밀', '대두'], soft: false, spicy: 0, tags: ['튀김'], serves: 2, desc: '뼈 없이 살코기만 튀긴 순살 후라이드 (2인분)', soldOut: false },
+      { id: 's4-05', shopId: 's4', section: '치킨', name: '반반치킨', price: 21000, sodiumMg: 3400, sugarG: 32, kcal: 2600, allergens: ['닭고기', '밀', '대두', '토마토'], soft: false, spicy: 1, tags: ['튀김'], serves: 2, desc: '후라이드 반 + 양념 반 (2인분)', soldOut: true },
+      { id: 's4-06', shopId: 's4', section: '사이드', name: '치킨무', price: 500, sodiumMg: 350, sugarG: 12, kcal: 60, allergens: [], soft: false, spicy: 0, tags: ['사이드'], serves: 1, desc: '새콤달콤한 치킨무 1개 추가', soldOut: false },
+      { id: 's4-07', shopId: 's4', section: '사이드', name: '감자튀김', price: 4000, sodiumMg: 500, sugarG: 1, kcal: 430, allergens: [], soft: false, spicy: 0, tags: ['튀김', '사이드'], serves: 1, desc: '바삭한 웨지 감자튀김', soldOut: false },
+      { id: 's4-08', shopId: 's4', section: '음료', name: '콜라 1.25L', price: 3000, sodiumMg: 40, sugarG: 135, kcal: 540, allergens: [], soft: false, spicy: 0, tags: ['음료'], serves: 3, desc: '탄산음료 1.25L', soldOut: false },
+
+      // s5 골목분식
+      { id: 's5-01', shopId: 's5', section: '대표 메뉴', name: '떡볶이', price: 5000, sodiumMg: 1500, sugarG: 22, kcal: 520, allergens: ['밀', '대두'], soft: false, spicy: 2, tags: ['인기'], serves: 1, desc: '쫄깃한 밀떡과 어묵을 넣은 매콤달콤 떡볶이', soldOut: false },
+      { id: 's5-02', shopId: 's5', section: '대표 메뉴', name: '순대', price: 5000, sodiumMg: 1200, sugarG: 2, kcal: 450, allergens: ['돼지고기', '대두'], soft: false, spicy: 0, tags: [], serves: 1, desc: '찹쌀순대에 간·허파를 조금 섞어서', soldOut: false },
+      { id: 's5-03', shopId: 's5', section: '김밥', name: '김밥', price: 3500, sodiumMg: 900, sugarG: 5, kcal: 480, allergens: ['알류', '대두', '밀', '돼지고기', '참깨'], soft: false, spicy: 0, tags: ['밥', '인기'], serves: 1, desc: '햄·계란·단무지·시금치를 넣은 기본 김밥 한 줄', soldOut: false },
+      { id: 's5-04', shopId: 's5', section: '김밥', name: '참치김밥', price: 4500, sodiumMg: 1100, sugarG: 5, kcal: 560, allergens: ['알류', '대두', '밀', '참깨'], soft: false, spicy: 0, tags: ['밥'], serves: 1, desc: '참치마요와 깻잎을 넣은 김밥 한 줄', soldOut: false },
+      { id: 's5-05', shopId: 's5', section: '면·국물', name: '라면', price: 4500, sodiumMg: 2100, sugarG: 4, kcal: 520, allergens: ['밀', '대두', '알류'], soft: false, spicy: 1, tags: ['국물', '면'], serves: 1, desc: '계란을 풀어 끓인 라면', soldOut: false },
+      { id: 's5-06', shopId: 's5', section: '면·국물', name: '어묵탕', price: 6000, sodiumMg: 2200, sugarG: 6, kcal: 380, allergens: ['밀', '대두'], soft: false, spicy: 0, tags: ['국물'], serves: 1, desc: '꼬치 어묵을 넣은 뜨끈한 국물', soldOut: false },
+      { id: 's5-07', shopId: 's5', section: '면·국물', name: '쫄면', price: 6000, sodiumMg: 1600, sugarG: 24, kcal: 560, allergens: ['밀', '대두', '알류'], soft: false, spicy: 2, tags: ['면'], serves: 1, desc: '새콤달콤 매운 소스에 비벼 먹는 쫄깃한 쫄면', soldOut: false },
+      { id: 's5-08', shopId: 's5', section: '면·국물', name: '잔치국수', price: 5500, sodiumMg: 1700, sugarG: 3, kcal: 450, allergens: ['밀', '대두', '알류'], soft: true, spicy: 0, tags: ['국물', '면'], serves: 1, desc: '멸치 국물에 부드러운 소면, 계란 지단 올림', soldOut: false },
+      { id: 's5-09', shopId: 's5', section: '튀김', name: '튀김모둠', price: 5000, sodiumMg: 700, sugarG: 2, kcal: 620, allergens: ['밀', '알류', '새우', '오징어'], soft: false, spicy: 0, tags: ['튀김'], serves: 1, desc: '김말이·고구마·새우·오징어 튀김 5개', soldOut: true },
+
+      // s6 동네밥상
+      { id: 's6-01', shopId: 's6', section: '백반', name: '된장찌개백반', price: 9000, sodiumMg: 2300, sugarG: 4, kcal: 650, allergens: ['대두', '조개류'], soft: false, spicy: 0, tags: ['국물', '밥', '인기'], serves: 1, desc: '두부·애호박 된장찌개와 밥, 기본 반찬 3가지', soldOut: false },
+      { id: 's6-02', shopId: 's6', section: '백반', name: '김치찌개백반', price: 9000, sodiumMg: 2600, sugarG: 5, kcal: 700, allergens: ['돼지고기', '대두', '새우'], soft: false, spicy: 2, tags: ['국물', '밥'], serves: 1, desc: '돼지고기 김치찌개와 밥, 기본 반찬 3가지', soldOut: false },
+      { id: 's6-03', shopId: 's6', section: '백반', name: '순두부찌개백반', price: 9500, sodiumMg: 2000, sugarG: 3, kcal: 560, allergens: ['대두', '알류', '조개류'], soft: true, spicy: 1, tags: ['국물', '밥'], serves: 1, desc: '몽글몽글한 순두부찌개(순한맛)와 밥, 계란 넣음', soldOut: false },
+      { id: 's6-04', shopId: 's6', section: '정식', name: '고등어구이정식', price: 11000, sodiumMg: 1900, sugarG: 2, kcal: 720, allergens: ['고등어', '대두'], soft: false, spicy: 0, tags: ['밥', '생선'], serves: 1, desc: '노릇하게 구운 고등어 반 마리와 밥·국', soldOut: false },
+      { id: 's6-05', shopId: 's6', section: '백반', name: '제육볶음백반', price: 10000, sodiumMg: 2200, sugarG: 18, kcal: 850, allergens: ['돼지고기', '대두', '밀'], soft: false, spicy: 2, tags: ['밥', '고기'], serves: 1, desc: '고추장 양념 돼지고기 볶음과 밥', soldOut: false },
+      { id: 's6-06', shopId: 's6', section: '정식', name: '비빔밥', price: 9000, sodiumMg: 1300, sugarG: 12, kcal: 620, allergens: ['알류', '대두', '밀', '참깨', '쇠고기'], soft: false, spicy: 1, tags: ['밥'], serves: 1, desc: '나물 다섯 가지와 계란프라이, 고추장·참기름', soldOut: false },
+      { id: 's6-07', shopId: 's6', section: '반찬', name: '계란말이', price: 6000, sodiumMg: 700, sugarG: 2, kcal: 320, allergens: ['알류'], soft: true, spicy: 0, tags: ['반찬', '계란'], serves: 1, desc: '채소를 넣어 도톰하게 만 계란말이', soldOut: false },
+      { id: 's6-08', shopId: 's6', section: '정식', name: '미역국정식', price: 9000, sodiumMg: 1500, sugarG: 2, kcal: 520, allergens: ['쇠고기', '대두', '참깨'], soft: false, spicy: 0, tags: ['국물', '밥'], serves: 1, desc: '소고기 미역국과 밥, 기본 반찬 3가지', soldOut: false }
+    ],
+
+    // until은 화면 표시용 (실제로 막지는 않음)
+    coupons: [
+      { id: 'c1', title: '첫 주문 2,000원 할인', amount: 2000, minOrder: 15000, shopId: null, until: '2026-12-31' },
+      { id: 'c2', title: '주말 든든 3,000원 할인', amount: 3000, minOrder: 30000, shopId: null, until: '2026-12-31' },
+      { id: 'c3', title: '겨울 국물 기획전 1,500원', amount: 1500, minOrder: 12000, shopId: 's2', until: '2026-12-31' },
+      { id: 'c4', title: '온기죽집 단골 1,000원', amount: 1000, minOrder: 10000, shopId: 's3', until: '2026-12-31' },
+      { id: 'c5', title: '바삭치킨 3,000원 할인', amount: 3000, minOrder: 20000, shopId: 's4', until: '2026-12-31' },
+      { id: 'c6', title: '동네밥상 점심 1,000원', amount: 1000, minOrder: 9000, shopId: 's6', until: '2026-12-31' }
+    ],
+
+    payments: [
+      { id: 'card_on_delivery', label: '만나서 카드결제' },
+      { id: 'cash_on_delivery', label: '만나서 현금결제' }
+    ],
+
+    // 주문 상태 단계: 상태는 저장하지 않고 주문 뒤 지난 시간으로 계산
+    orderFlow: [
+      { key: 'received', label: '주문 접수', afterSec: 0 },
+      { key: 'cooking', label: '조리 중', afterSec: 20 },
+      { key: 'delivering', label: '배달 중', afterSec: 60 },
+      { key: 'done', label: '배달 완료', afterSec: 120 }
+    ]
+  };
+}
+
+/* ---------- 2. 화면용 상수 (shopData에 넣지 않는 장식) ---------- */
+const BANNERS = [
+  { t: '오픈 기념 첫 주문 2,000원 할인', s: '쿠폰 받고 15,000원 이상 주문하면 할인 · ~12.31', bg: 'linear-gradient(120deg,#ff7a45,#ff4d6d)', act: 'cpAll' },
+  { t: '겨울엔 뜨끈한 국물 한 그릇', s: '국밥·찌개 기획전 · 가마솥국밥 1,500원 쿠폰', bg: 'linear-gradient(120deg,#4c5bd4,#8a5bd4)', go: '#/category/gukbap' },
+  { t: '속 편한 한 끼, 죽·건강식', s: '부드러운 죽 모음 · 온기죽집 단골 쿠폰', bg: 'linear-gradient(120deg,#139c8c,#3fb57a)', go: '#/category/juk' },
+  { t: '우리 동네 가게 응원 주간', s: '동네 가게에서 주문하고 응원 스탬프 모으기 (가상 이벤트)', bg: 'linear-gradient(120deg,#f2a516,#f27b16)', msg: '이벤트 상세 페이지는 시연용 앱이라 준비 중이에요' }
+];
+const ORIGIN = {
+  s1: '쌀 국내산 · 돼지고기 국내산 · 오징어 국내산 · 새우 외국산 (가상)',
+  s2: '쌀 국내산 · 돼지고기 국내산 · 쇠고기 호주산 (가상)',
+  s3: '쌀 국내산 · 전복 국내산 · 쇠고기 국내산 (가상)',
+  s4: '닭고기 국내산 (가상)',
+  s5: '쌀 국내산 · 햄(돼지고기) 국내산·외국산 섞음 (가상)',
+  s6: '쌀 국내산 · 고등어 국내산 · 돼지고기 국내산 (가상)'
+};
+const THUMB_BG = { chinese: '#ffe9e3', gukbap: '#fff1dc', juk: '#e7f6ee', chicken: '#fff3d6', bunsik: '#ffe6ef', baekban: '#eef0ff' };
+const OWNER_REQ = ['', '덜 맵게 해 주세요', '덜 짜게 해 주세요', '맵지 않게 해 주세요', '소스는 따로 주세요', '부드럽게 푹 익혀 주세요'];
+const RIDER_REQ = ['문 앞에 두고 벨 눌러 주세요', '문 앞에 두고 노크해 주세요', '직접 받을게요', '도착하면 전화 주세요', '경비실에 맡겨 주세요'];
+const SORTS = [['default', '기본순'], ['fast', '배달 빠른순'], ['fee', '배달팁 낮은순'], ['rating', '별점 높은순'], ['min', '최소주문 낮은순']];
+const KEYWORDS = ['짬뽕', '국밥', '전복죽', '치킨', '떡볶이', '김밥', '순두부', '탕수육', '계란찜', '비빔밥'];
+const STAGE_MSG = { received: '가게에서 주문을 확인하고 있어요', cooking: '맛있게 조리하고 있어요', delivering: '라이더님이 음식을 가지고 가는 중이에요', done: '배달이 끝났어요. 맛있게 드세요!' };
+
+/* ---------- 3. 저장소 ---------- */
+const store = (() => {
+  let ok = true;
+  try { const k = '__wd_test__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; }
+  const mem = {};
+  return {
+    ok,
+    get(k) {
+      if (ok) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+    },
+    set(k, v) {
+      if (ok) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+      mem[k] = v; return true;
+    },
+    remove(k) {
+      delete mem[k];
+      if (ok) { try { localStorage.removeItem(k); } catch (e) { /* 무시 */ } }
+    }
+  };
+})();
+
+/* ---------- 4. 상태 ---------- */
+const S = {
+  data: null, idx: null,
+  view: 'home', param: null, curHash: null,
+  shopId: null, shopTab: 'menu', noticeOpen: false,
+  sort: 'default', fCoupon: false, q: '', ordFilter: 'all',
+  cart: { shopId: null, items: [] },                 // 장바구니는 저장하지 않음
+  received: new Set(), usedCoupons: new Set(), zzim: new Set(),
+  co: null, sheet: null, modal: null,
+  bannerIdx: 0, showMyCoupons: false, badOrders: 0
+};
+let knownIds = new Set();
+function freshCheckout() {
+  return { addrDetail: '', ownerReq: '', riderReq: RIDER_REQ[0], memo: '', noSpoon: false, couponId: '', payment: '', agree: false, tried: false };
+}
+
+/* ---------- 5. 작은 도구 ---------- */
+const $ = sel => document.querySelector(sel);
+function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function num(v) {
+  if (typeof v === 'number' && isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '' && isFinite(+v)) return +v;
+  return undefined;
+}
+function str(v) { return typeof v === 'string' ? v : ''; }
+function won(n) { const v = Number(n); return (isFinite(v) ? v : 0).toLocaleString('ko-KR') + '원'; }
+function cnt(n) { const v = Number(n); return (isFinite(v) ? v : 0).toLocaleString('ko-KR'); }
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmtTime(t) { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function fmtDate(t) { const d = new Date(t); return (d.getMonth() + 1) + '.' + d.getDate() + '(' + WD[d.getDay()] + ') ' + fmtTime(t); }
+function fmtElapsed(s) { const m = Math.floor(s / 60), r = s % 60; return m ? m + '분 ' + r + '초' : r + '초'; }
+function fmtUntil(s) { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? (+m[1]) + '.' + (+m[2]) : ''; }
+function fmtRating(r) { const v = Number(r); return isFinite(v) ? v.toFixed(1) : '-'; }
+function maskPhone(p) { return String(p || '').replace(/^(\d{3})-?\d{3,4}-?(\d{4})$/, '$1-****-$2'); }
+function shopById(id) { return S.idx.shop.get(id) || null; }
+function menuById(id) { return S.idx.menu.get(id) || null; }
+function catById(id) { return S.idx.cat.get(id) || null; }
+function payLabel(id) { const p = S.data.payments.find(x => x.id === id); return p ? p.label : (id || '만나서 결제'); }
+function nv(v) { const n = num(v); return n === undefined ? '-' : n.toLocaleString('ko-KR'); }
+function menuEmoji(m) {
+  const t = m.tags || [], n = m.name || '';
+  if (t.includes('음료')) return '🥤';
+  if (/김밥/.test(n)) return '🍙';
+  if (/감자/.test(n)) return '🍟';
+  if (/만두/.test(n)) return '🥟';
+  if (t.includes('죽')) return '🥣';
+  if (t.includes('계란')) return '🥚';
+  if (t.includes('면')) return '🍜';
+  if (t.includes('국물')) return '🍲';
+  if (t.includes('고기')) return '🥩';
+  const s = shopById(m.shopId);
+  if (t.includes('튀김')) return s && s.categoryId === 'chicken' ? '🍗' : '🍤';
+  if (t.includes('생선')) return '🐟';
+  if (t.includes('밥')) return '🍚';
+  if (t.includes('반찬') || t.includes('사이드')) return '🥢';
+  const c = s && catById(s.categoryId);
+  return c ? c.icon : '🍽️';
+}
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+}
+function scrollToEl(sel) {
+  const el = $(sel);
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+}
+
+/* ---------- 6. shopData 읽기 ---------- */
+function loadShopData() {
+  let d = null;
+  try { d = JSON.parse(store.get(KEY_SHOP)); } catch (e) { d = null; }
+  const valid = d && typeof d === 'object' && Number(d.version) >= SEED_VERSION &&
+    Array.isArray(d.shops) && Array.isArray(d.menus) && Array.isArray(d.categories);
+  if (!valid) { d = seedData(); store.set(KEY_SHOP, JSON.stringify(d)); }
+  const base = seedData();
+  if (!Array.isArray(d.coupons)) d.coupons = base.coupons;
+  if (!Array.isArray(d.payments) || !d.payments.length) d.payments = base.payments;
+  if (!Array.isArray(d.orderFlow) || !d.orderFlow.length) d.orderFlow = base.orderFlow;
+  if (!d.demoCustomer || typeof d.demoCustomer !== 'object') d.demoCustomer = base.demoCustomer;
+  d.orderFlow = d.orderFlow.slice().sort((a, b) => a.afterSec - b.afterSec);
+  return d;
+}
+function setData(d) {
+  S.data = d;
+  S.idx = {
+    shop: new Map(d.shops.map(s => [s.id, s])),
+    menu: new Map(d.menus.map(m => [m.id, m])),
+    cat: new Map(d.categories.map(c => [c.id, c]))
+  };
+}
+
+/* ---------- 7. orders 읽기·쓰기 ---------- */
+function readOrdersRaw() {
+  const raw = store.get(KEY_ORDERS);
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw);
+    if (Array.isArray(v)) return v;
+  } catch (e) { /* 아래에서 보관 */ }
+  // 배열이 아니거나 깨진 값은 지우지 않고 따로 보관
+  if (store.get(KEY_BROKEN) !== raw) store.set(KEY_BROKEN, raw);
+  return [];
+}
+function saveOrders(list) {
+  const ok = store.set(KEY_ORDERS, JSON.stringify(list));
+  if (!ok) toast('⚠️ 주문을 저장하지 못했어요 (저장 공간 문제)');
+  return ok;
+}
+function addOrder(order) { const list = readOrdersRaw(); list.push(order); return saveOrders(list); }
+function patchOrder(id, fn) {
+  const list = readOrdersRaw();
+  const o = list.find(x => x && String(x.id) === id);
+  if (!o) return false;
+  fn(o);
+  return saveOrders(list);
+}
+function toTime(v) {
+  const n = num(v);
+  if (n !== undefined) return n;
+  if (typeof v === 'string') { const t = Date.parse(v); if (isFinite(t)) return t; }
+  return undefined;
+}
+// 도우미가 일부 필드만 넣어도 화면에 보이도록 빈 값을 채움
+function normOrder(o) {
+  if (!o || typeof o !== 'object' || o.id == null || o.id === '' || !o.shopId || !Array.isArray(o.items)) return null;
+  const createdAt = toTime(o.createdAt);
+  if (createdAt === undefined) return null;
+  const shop = shopById(String(o.shopId));
+  const items = o.items.filter(it => it && it.menuId != null).map(it => {
+    const m = menuById(String(it.menuId));
+    return {
+      menuId: String(it.menuId),
+      name: str(it.name) || (m ? m.name : '알 수 없는 메뉴'),
+      price: num(it.price) ?? (m ? m.price : 0),
+      qty: Math.max(1, Math.round(num(it.qty) ?? 1))
+    };
+  });
+  if (!items.length) return null;
+  const itemsTotal = num(o.itemsTotal) ?? items.reduce((s, it) => s + it.price * it.qty, 0);
+  const deliveryFee = num(o.deliveryFee) ?? (shop ? shop.deliveryFee : 0);
+  const discount = num(o.discount) ?? 0;
+  return {
+    id: String(o.id), createdAt, shopId: String(o.shopId), items,
+    source: o.source === 'helper' ? 'helper' : 'app',
+    shopName: str(o.shopName) || (shop ? shop.name : '알 수 없는 가게'),
+    itemsTotal, deliveryFee, discount,
+    total: num(o.total) ?? Math.max(0, itemsTotal + deliveryFee - discount),
+    couponId: o.couponId || null,
+    payment: str(o.payment),
+    address: str(o.address) || S.data.demoCustomer.address,
+    request: str(o.request),
+    skipSec: num(o.skipSec) ?? 0,
+    helper: o.helper && typeof o.helper === 'object' ? { said: str(o.helper.said), note: str(o.helper.note) } : null
+  };
+}
+function getOrders() {
+  const list = [];
+  let bad = 0;
+  readOrdersRaw().forEach(o => { const n = normOrder(o); if (n) list.push(n); else bad++; });
+  list.sort((a, b) => b.createdAt - a.createdAt);
+  S.badOrders = bad;
+  return list;
+}
+
+/* ---------- 8. 주문 상태 (도우미도 같은 함수를 쓰면 상태가 똑같이 보임) ---------- */
+function orderStatus(order, flow) {
+  const sec = (Date.now() - order.createdAt) / 1000 + (order.skipSec || 0);
+  return flow.filter(s => sec >= s.afterSec).pop() || flow[0];
+}
+function stageIndex(o) { const f = S.data.orderFlow; return f.indexOf(orderStatus(o, f)); }
+function isDone(o) { return stageIndex(o) >= S.data.orderFlow.length - 1; }
+function skipToNext(id) {
+  const o = getOrders().find(x => x.id === id);
+  if (!o) return;
+  const f = S.data.orderFlow, i = stageIndex(o);
+  if (i >= f.length - 1) return;
+  const sec = (Date.now() - o.createdAt) / 1000 + o.skipSec;
+  const add = Math.max(0, f[i + 1].afterSec - sec) + 0.3;
+  patchOrder(id, raw => { raw.skipSec = Math.round(((num(raw.skipSec) ?? 0) + add) * 10) / 10; });
+  tick();
+}
+
+/* ---------- 9. 장바구니·쿠폰 계산 ---------- */
+function cartInfo() {
+  const shop = S.cart.shopId ? shopById(S.cart.shopId) : null;
+  const lines = shop ? S.cart.items.map(it => {
+    const m = menuById(it.menuId);
+    return m && m.shopId === shop.id ? { m, qty: it.qty, sum: m.price * it.qty } : null;
+  }).filter(Boolean) : [];
+  const itemsTotal = lines.reduce((s, l) => s + l.sum, 0);
+  return {
+    shop, lines, itemsTotal,
+    count: lines.reduce((s, l) => s + l.qty, 0),
+    fee: shop ? shop.deliveryFee : 0,
+    lack: shop ? Math.max(0, shop.minOrder - itemsTotal) : 0
+  };
+}
+function couponState(c) { return S.usedCoupons.has(c.id) ? 'used' : S.received.has(c.id) ? 'got' : 'new'; }
+function currentCoupon(ci) {
+  const c = S.data.coupons.find(x => x.id === S.co.couponId);
+  if (!c || couponState(c) !== 'got') return null;
+  if (c.shopId && (!ci.shop || c.shopId !== ci.shop.id)) return null;
+  if (ci.itemsTotal < (c.minOrder || 0)) return null;
+  return c;
+}
+
+/* ---------- 10. 공통 조각 ---------- */
+function vhead(title, right) {
+  return `<div class="vhead"><button class="ib back" data-act="back" data-guide="back" aria-label="뒤로">‹</button><h1>${title}</h1>${right || ''}</div>`;
+}
+function cartIcon(ci) {
+  return `<button class="ib" data-act="go" data-v="#/cart" data-guide="cart-icon" aria-label="장바구니">🛒${ci.count ? `<span class="cnt">${ci.count}</span>` : ''}</button>`;
+}
+function couponBtn(c, cls) {
+  const st = couponState(c);
+  return `<button class="${cls}${st !== 'new' ? ' got' : ''}" data-act="cpGet" data-v="${esc(c.id)}"${st !== 'new' ? ' disabled' : ''}>${st === 'used' ? '사용 완료' : st === 'got' ? '받음 ✓' : '받기 ↓'}</button>`;
+}
+function couponCardHTML(c) {
+  const shop = c.shopId ? shopById(c.shopId) : null;
+  return `<div class="cp"><span class="amt">${won(c.amount)}</span><span class="t">${esc(c.title)}</span><span class="c">${shop ? esc(shop.name) + ' 전용' : '전체 가게'} · ${won(c.minOrder)} 이상${c.until ? ' · ~' + esc(fmtUntil(c.until)) : ''}</span>${couponBtn(c, 'cpb')}</div>`;
+}
+function sortChips() {
+  return `<div class="chips">${SORTS.map(([k, t]) => `<button class="chip${S.sort === k ? ' on' : ''}" data-act="sort" data-v="${k}">${t}</button>`).join('')}<button class="chip${S.fCoupon ? ' on' : ''}" data-act="fCoupon">🎟️ 쿠폰 있는 가게</button></div>`;
+}
+function sortedShops(list) {
+  let arr = list.slice();
+  if (S.fCoupon) arr = arr.filter(s => S.data.coupons.some(c => c.shopId === s.id));
+  const by = {
+    fast: (a, b) => a.deliveryMin - b.deliveryMin,
+    fee: (a, b) => a.deliveryFee - b.deliveryFee,
+    rating: (a, b) => b.rating - a.rating,
+    min: (a, b) => a.minOrder - b.minOrder
+  }[S.sort];
+  return by ? arr.sort(by) : arr;
+}
+function shopCardHTML(s) {
+  const cat = catById(s.categoryId);
+  const reps = S.data.menus.filter(m => m.shopId === s.id).slice(0, 3).map(m => m.name).join(' · ');
+  const cps = S.data.coupons.filter(c => c.shopId === s.id);
+  return `<button class="shop" data-act="shop" data-v="${esc(s.id)}" data-guide="shop:${esc(s.id)}">
+    <span class="thumb" style="background:${THUMB_BG[s.categoryId] || '#f1f2f6'}">${esc(cat ? cat.icon : '🍽️')}</span>
+    <span class="sinfo">
+      <span class="nm">${esc(s.name)}${S.zzim.has(s.id) ? ' <span class="heart">♥</span>' : ''}</span>
+      <span class="meta"><span class="star">★ ${esc(fmtRating(s.rating))}</span> (${cnt(s.reviewCount)}) · ${esc(cat ? cat.name : '')}</span>
+      <span class="meta">🕒 ${esc(s.deliveryMin)}~${esc(s.deliveryMax)}분 · 배달팁 ${won(s.deliveryFee)} · 최소주문 ${won(s.minOrder)}</span>
+      <span class="meta reps">${esc(reps)}</span>
+      <span class="bdgs">${(s.badges || []).map(b => `<span class="bdg">${esc(b)}</span>`).join('')}${cps.map(c => `<span class="bdg cpn">${won(c.amount)} 쿠폰</span>`).join('')}</span>
+    </span>
+  </button>`;
+}
+function menuRowHTML(m) {
+  const hot = (m.tags || []).includes('인기');
+  return `<button class="mrow${m.soldOut ? ' sold' : ''}" data-act="menu" data-v="${esc(m.id)}" data-guide="menu:${esc(m.id)}">
+    <span class="info">
+      <span class="nm">${hot ? '<span class="bdg hot">인기</span>' : ''}${esc(m.name)}${m.soldOut ? ' <span class="bdg">품절</span>' : ''}</span>
+      <span class="ds">${esc(m.desc || '')}</span>
+      <span class="pr">${won(m.price)}</span>
+      <span class="mini">${m.spicy ? '🌶'.repeat(Math.min(3, m.spicy)) : ''}${m.serves > 1 ? `${m.spicy ? ' · ' : ''}${esc(m.serves)}인분` : ''}</span>
+    </span>
+    <span class="mthumb">${menuEmoji(m)}</span>
+  </button>`;
+}
+function cartBarHTML(ci) {
+  return `<div class="fbar">${ci.lack > 0 ? `<div class="lack">최소주문금액까지 <b>${won(ci.lack)}</b> 남았어요</div>` : ''}<button class="fbtn" data-act="go" data-v="#/cart" data-guide="cart"><span class="cb">${ci.count}</span>장바구니 보기 · ${won(ci.itemsTotal)}</button></div>`;
+}
+function liveBarHTML(orders) {
+  const live = (orders || getOrders()).filter(o => !isDone(o));
+  if (!live.length) return '';
+  const o = live[0], s = orderStatus(o, S.data.orderFlow);
+  return `<button class="live" data-act="go" data-v="#/order/${esc(encodeURIComponent(o.id))}">🛵 <span class="lv-t"><b>${esc(o.shopName)}</b> 주문이 <span class="st ${esc(s.key)}">${esc(s.label)}</span>${live.length > 1 ? ` <span class="mute">외 ${live.length - 1}건</span>` : ''}</span><span class="mute">›</span></button>`;
+}
+function footerHTML() {
+  return `<footer class="foot"><b>우리동네배달(가상)</b> · 지역 공공배달앱 시연용 목업<br>
+    가게·메뉴·가격·영양정보·쿠폰·별점은 모두 시연용 가상 데이터이며, 실제 주문·결제·배달은 이루어지지 않습니다. 실제 서비스·업체와 관계없습니다.<br>
+    운영(가상): 가상시 디지털정보과 · 고객센터(가상) 0000-0000 · 우리동네배달(가상)은 통신판매중개자로서 주문·배달의 당사자가 아닙니다(가상 문구).</footer>`;
+}
+
+/* ---------- 11. 화면 ---------- */
+function vHome() {
+  const d = S.data, ci = cartInfo();
+  const hasShop = id => d.shops.some(s => s.categoryId === id);
+  const extra = [['🛍️', '포장', '포장 주문은 준비 중이에요'], ['🆕', '신규 가게', '이번 주에 새로 들어온 가게가 없어요'], ['🎁', '이벤트', '이벤트 페이지는 시연용 앱이라 준비 중이에요'], ['☰', '전체보기', '아래로 내리면 모든 가게를 볼 수 있어요']];
+  const pops = d.menus.filter(m => (m.tags || []).includes('인기') && !m.soldOut).slice(0, 10);
+  const i = S.bannerIdx % BANNERS.length;
+  return `
+  <div class="addr">
+    <button data-act="toast" data-msg="시연용 앱이라 주소는 바꿀 수 없어요">📍 <b>${esc(d.demoCustomer.address)}</b> ▾</button>
+    <span><button class="ib" data-act="toast" data-msg="새 알림이 없어요" aria-label="알림">🔔</button>${cartIcon(ci)}</span>
+  </div>
+  <button class="search" data-act="go" data-v="#/search" data-guide="search">🔍 짬뽕, 전복죽… 먹고 싶은 메뉴·가게 검색</button>
+  <div data-live>${liveBarHTML()}</div>
+  <div class="banner"><div class="bn-track" id="bnTrack" style="transform:translateX(-${i * 100}%)">${BANNERS.map((b, k) => `<button class="bn" style="background:${b.bg}" data-act="banner" data-v="${k}"><b>${esc(b.t)}</b><span>${esc(b.s)}</span></button>`).join('')}</div><span class="bn-num" id="bnNum">${i + 1} / ${BANNERS.length} 전체보기</span></div>
+  <div class="sec"><h2>🎟️ 지금 받을 수 있는 쿠폰</h2><button class="more" data-act="cpAll">모두 받기 ›</button></div>
+  <div class="hs">${d.coupons.map(couponCardHTML).join('')}</div>
+  <div class="cats">${d.categories.map(c => `<button class="cat${hasShop(c.id) ? '' : ' dim'}" data-act="cat" data-v="${esc(c.id)}" data-guide="category:${esc(c.id)}"><i>${esc(c.icon || '🍽️')}</i>${esc(c.name)}</button>`).join('')}${extra.map(([ic, n, msg]) => `<button class="cat" data-act="toast" data-msg="${esc(msg)}"><i>${ic}</i>${n}</button>`).join('')}</div>
+  <div class="sec"><h2>🔥 지금 많이 찾는 메뉴</h2><span class="more">가상 집계</span></div>
+  <div class="hs">${pops.map(m => { const s = shopById(m.shopId); return `<button class="pop" data-act="menuGo" data-v="${esc(m.id)}"><i>${menuEmoji(m)}</i><b>${esc(m.name)}</b><span>${esc(s ? s.name : '')}</span><em>${won(m.price)}</em></button>`; }).join('')}</div>
+  <div class="sec"><h2>우리동네 가게 ${d.shops.length}곳</h2><span class="more">배달 지역 · 행복동</span></div>
+  ${sortChips()}
+  <div>${sortedShops(d.shops).map(shopCardHTML).join('') || '<p class="empty">조건에 맞는 가게가 없어요</p>'}</div>
+  ${footerHTML()}`;
+}
+
+function vCategory() {
+  const c = catById(S.param);
+  if (!c) return vHome();
+  const shops = sortedShops(S.data.shops.filter(s => s.categoryId === c.id));
+  return `${vhead(esc(c.name), cartIcon(cartInfo()))}
+  <div class="chips">${S.data.categories.map(x => `<button class="chip${x.id === c.id ? ' on' : ''}" data-act="catTab" data-v="${esc(x.id)}" data-guide="category:${esc(x.id)}">${esc(x.icon)} ${esc(x.name)}</button>`).join('')}</div>
+  ${sortChips()}
+  ${shops.length ? shops.map(shopCardHTML).join('') : `<div class="empty">🏪<br>이 지역에 등록된 ${esc(c.name)} 가게가 아직 없어요.<br><small>우리동네배달(가상)은 가게가 늘어나는 중이에요.</small></div>`}`;
+}
+
+function vShop() {
+  const s = shopById(S.param);
+  if (!s) return vHome();
+  const cat = catById(s.categoryId), ci = cartInfo();
+  const menus = S.data.menus.filter(m => m.shopId === s.id);
+  const cps = S.data.coupons.filter(c => c.shopId === s.id || !c.shopId);
+  const zz = S.zzim.has(s.id);
+  const right = `<button class="ib" data-act="zzim" data-v="${esc(s.id)}" aria-label="찜">${zz ? '<span class="heart">♥</span>' : '♡'}</button><button class="ib" data-act="toast" data-msg="공유하기는 시연용 앱에서 지원하지 않아요" aria-label="공유">🔗</button>${cartIcon(ci)}`;
+  const tabs = [['menu', `메뉴 ${menus.length}`], ['info', '정보'], ['review', `리뷰 ${cnt(s.reviewCount)}`]];
+  const body = S.shopTab === 'info' ? shopInfoTab(s) : S.shopTab === 'review' ? shopReviewTab(s) : shopMenuTab(menus);
+  return `${vhead(esc(s.name), right)}
+  <div class="shead">
+    <div class="sh-thumb" style="background:${THUMB_BG[s.categoryId] || '#f1f2f6'}">${esc(cat ? cat.icon : '🍽️')}</div>
+    <div class="sh-nm">${esc(s.name)}</div>
+    <div class="sh-rt"><span class="star">★ ${esc(fmtRating(s.rating))}</span> · 리뷰 ${cnt(s.reviewCount)} · 사장님 댓글 ${cnt(Math.round((Number(s.reviewCount) || 0) * 0.42))}</div>
+    <div class="sh-btns"><button data-act="toast" data-msg="전화 걸기는 시연용 앱에서 지원하지 않아요">📞 전화</button><button data-act="zzim" data-v="${esc(s.id)}">${zz ? '♥ 찜함' : '♡ 찜'}</button><button data-act="toast" data-msg="공유하기는 시연용 앱에서 지원하지 않아요">🔗 공유</button></div>
+    <table class="sh-info">
+      <tr><th>최소주문금액</th><td>${won(s.minOrder)}</td></tr>
+      <tr><th>결제방법</th><td>만나서 결제 (카드·현금) · 앱결제 미지원</td></tr>
+      <tr><th>배달시간</th><td>${esc(s.deliveryMin)}~${esc(s.deliveryMax)}분 소요 예상</td></tr>
+      <tr><th>배달팁</th><td>${won(s.deliveryFee)} <button class="tiny" data-act="toast" data-msg="${esc('배달팁은 주문 금액과 관계없이 ' + won(s.deliveryFee) + '이에요 (가상)')}">자세히</button></td></tr>
+    </table>
+  </div>
+  ${cps.length ? `<div class="cpbox">${cps.map(c => `<div class="cpline"><span><b>${won(c.amount)}</b> ${esc(c.title)} <span class="mute">· ${won(c.minOrder)} 이상</span></span>${couponBtn(c, 'cpb2')}</div>`).join('')}</div>` : ''}
+  ${s.notice ? `<div class="notice"><b>📢 사장님 공지</b> <span class="${S.noticeOpen ? '' : 'clamp'}">${esc(s.notice)}</span><button class="tiny" data-act="notice">${S.noticeOpen ? '접기' : '더보기'}</button></div>` : ''}
+  <div class="stabs">${tabs.map(([k, t]) => `<button class="${S.shopTab === k ? 'on' : ''}" data-act="shopTab" data-v="${k}">${t}</button>`).join('')}</div>
+  ${body}
+  ${ci.shop && ci.shop.id === s.id && ci.count ? cartBarHTML(ci) : ''}`;
+}
+function shopMenuTab(menus) {
+  const secs = [...new Set(menus.map(m => m.section || '메뉴'))];
+  return `<div class="chips secnav">${secs.map((x, i) => `<button class="chip" data-act="secJump" data-v="sec${i}">${esc(x)}</button>`).join('')}</div>
+  ${secs.map((x, i) => `<section class="msec" id="sec${i}"><h3>${esc(x)}</h3>${menus.filter(m => (m.section || '메뉴') === x).map(menuRowHTML).join('')}</section>`).join('')}
+  <p class="legal pad">· 메뉴 사진 대신 그림 문자로 표시해요.<br>· 영양성분·알레르기 정보는 메뉴를 누른 뒤 아래쪽 ‘영양성분 및 알레르기 정보’를 펼치면 볼 수 있어요. (시연용 가상 수치)</p>`;
+}
+function shopInfoTab(s) {
+  const n = S.data.shops.indexOf(s) + 1;
+  const rows = [
+    ['영업시간', '매일 10:30 ~ 21:30'], ['휴무일', '연중무휴'], ['전화번호', `0500-0000-000${n} (안심번호)`],
+    ['가게 주소', `가상시 행복동 ${n}${n}-${n} 1층`], ['배달 지역', '가상시 행복동 · 기쁨동 · 사랑동'],
+    ['원산지', ORIGIN[s.id] || '정보 없음'], ['사업자 정보', `상호 ${s.name} · 대표자 (가상) · 사업자등록번호 000-00-0000${n}`]
+  ];
+  return `<div class="box"><table class="sh-info">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table><p class="legal">가게 정보는 모두 시연용 가상 데이터예요.</p></div>`;
+}
+function shopReviewTab(s) {
+  const r = Number(s.rating) || 0;
+  const p5 = Math.round(Math.max(0, Math.min(1, r - 3.9)) * 100);
+  const p4 = Math.round((100 - p5) * 0.6), p3 = Math.round((100 - p5 - p4) * 0.6);
+  const p2 = Math.round((100 - p5 - p4 - p3) * 0.5), p1 = Math.max(0, 100 - p5 - p4 - p3 - p2);
+  return `<div class="rv"><div class="rv-top"><div class="rv-score">${esc(fmtRating(s.rating))}<div class="star small">★★★★★</div></div>
+    <div class="rv-bars">${[[5, p5], [4, p4], [3, p3], [2, p2], [1, p1]].map(([k, p]) => `<div class="rv-bar">${k}점 <i><b style="width:${p}%"></b></i> ${p}%</div>`).join('')}</div></div>
+    <div class="chips"><button class="chip on">최신순</button><button class="chip" data-act="toast" data-msg="시연용 앱이라 리뷰를 정렬할 수 없어요">별점순</button><button class="chip" data-act="toast" data-msg="시연용 앱이라 사진 리뷰가 없어요">📷 사진 리뷰만</button></div>
+    <p class="empty">✍️<br>리뷰 내용은 시연용 앱이라 보여 주지 않아요.<br><small>별점·리뷰 수도 가상 숫자예요.</small></p></div>`;
+}
+
+function sheetHTML() {
+  const m = menuById(S.sheet.menuId), s = shopById(m.shopId), q = S.sheet.qty;
+  const al = (m.allergens || []).length ? m.allergens.join(', ') : '해당 없음';
+  const sp = ['안 매움', '약간 매움', '보통 매움', '매움'][Math.max(0, Math.min(3, Number(m.spicy) || 0))];
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(m.name)}">
+    <div class="sh-top"><span>${esc(s ? s.name : '')}</span><button class="ib" data-act="closeSheet" aria-label="닫기">✕</button></div>
+    <div class="mhero" style="background:${(s && THUMB_BG[s.categoryId]) || '#f1f2f6'}">${menuEmoji(m)}</div>
+    <div class="mname">${esc(m.name)}${m.soldOut ? ' <span class="bdg">품절</span>' : ''}</div>
+    <div class="mdesc">${esc(m.desc || '')}</div>
+    <div class="mline"><span>가격</span><b>${won(m.price)}</b></div>
+    <div class="mline"><span>수량</span><span class="stepper"><button data-act="qty" data-v="-1" data-guide="qty-minus" aria-label="수량 빼기">−</button><b>${q}</b><button data-act="qty" data-v="1" data-guide="qty-plus" aria-label="수량 더하기">＋</button></span></div>
+    <details class="nut"${S.sheet.nutOpen ? ' open' : ''}><summary>영양성분 및 알레르기 정보</summary>
+      <table>
+        <tr><td>열량</td><td>${nv(m.kcal)} kcal</td><td>나트륨</td><td>${nv(m.sodiumMg)} mg</td></tr>
+        <tr><td>당류</td><td>${nv(m.sugarG)} g</td><td>제공량</td><td>${nv(m.serves || 1)}인분</td></tr>
+        <tr><td>맵기</td><td>${sp}</td><td>부드러운 음식</td><td>${m.soft ? '예' : '아니오'}</td></tr>
+        <tr><td>알레르기</td><td colspan="3">${esc(al)}</td></tr>
+      </table>
+      <p>※ 주문 1개 전체 기준 · 시연용 가상 수치로 실제 영양정보가 아니에요.</p>
+    </details>
+    <button class="fbtn" data-act="addCart" data-guide="add-cart"${m.soldOut ? ' disabled' : ''}>${m.soldOut ? '품절된 메뉴예요' : won(m.price * q) + ' 담기'}</button>
+    <p class="legal center">${s ? `최소주문금액 ${won(s.minOrder)} · 배달팁 ${won(s.deliveryFee)}` : ''}</p>
+  </div>`;
+}
+
+function vCart() {
+  const ci = cartInfo();
+  if (!ci.shop || !ci.lines.length) return `${vhead('장바구니')}<div class="empty">🛒<br>장바구니가 비어 있어요<br><button class="btn2" data-act="go" data-v="#/">가게 둘러보기</button></div>`;
+  return `${vhead('장바구니')}
+  <div class="seg"><button class="on">🛵 배달</button><button data-act="toast" data-msg="포장 주문은 준비 중이에요">🛍️ 포장 (준비 중)</button></div>
+  <div class="box">
+    <div class="cshop"><b>${esc(ci.shop.name)}</b><button class="tiny" data-act="shop" data-v="${esc(ci.shop.id)}">가게 보기 ›</button></div>
+    ${ci.lines.map(l => `<div class="cline">
+      <div class="cl-top"><b>${esc(l.m.name)}</b><button class="x" data-act="cartDel" data-v="${esc(l.m.id)}" aria-label="${esc(l.m.name)} 삭제">✕</button></div>
+      <div class="cl-sub">가격 : ${won(l.m.price)}</div>
+      <div class="cl-bot"><b>${won(l.sum)}</b><span class="stepper sm"><button data-act="cartQty" data-v="${esc(l.m.id)}|-1" aria-label="수량 빼기">−</button><b>${l.qty}</b><button data-act="cartQty" data-v="${esc(l.m.id)}|1" data-guide="cart-plus:${esc(l.m.id)}" aria-label="수량 더하기">＋</button></span></div>
+    </div>`).join('')}
+    <button class="addmore" data-act="shop" data-v="${esc(ci.shop.id)}">＋ 메뉴 더 담기</button>
+  </div>
+  <div class="box"><h3>결제예정금액</h3>
+    <div class="sum"><span>총 주문금액</span><span>${won(ci.itemsTotal)}</span></div>
+    <div class="sum"><span>배달팁</span><span>${won(ci.fee)}</span></div>
+    <div class="sum sub"><span>쿠폰 할인</span><span>다음 단계에서 선택</span></div>
+    <div class="sum tot"><span>결제예정금액</span><span>${won(ci.itemsTotal + ci.fee)}</span></div>
+    <p class="legal">· 결제는 음식을 받을 때 라이더님께 해요 (만나서 결제).<br>· 최소주문금액 ${won(ci.shop.minOrder)} (배달팁 제외)</p>
+  </div>
+  <div class="fbar">${ci.lack > 0 ? `<div class="lack">최소주문금액까지 <b>${won(ci.lack)}</b> 남았어요</div>` : ''}<button class="fbtn" data-act="go" data-v="#/checkout" data-guide="checkout"${ci.lack > 0 ? ' disabled' : ''}>${won(ci.itemsTotal + ci.fee)} 주문하기</button></div>`;
+}
+
+function vCheckout() {
+  const ci = cartInfo(), d = S.data, co = S.co;
+  if (!ci.shop || !ci.lines.length) return `${vhead('주문하기')}<div class="empty">🧾<br>주문할 메뉴가 없어요<br><button class="btn2" data-act="go" data-v="#/">가게 둘러보기</button></div>`;
+  const cps = d.coupons.filter(c => couponState(c) === 'got' && (!c.shopId || c.shopId === ci.shop.id));
+  const notGot = d.coupons.filter(c => couponState(c) === 'new' && (!c.shopId || c.shopId === ci.shop.id)).length;
+  const cur = currentCoupon(ci);
+  if (co.couponId && !cur) co.couponId = '';
+  const discount = cur ? Math.min(cur.amount, ci.itemsTotal) : 0;
+  const total = ci.itemsTotal + ci.fee - discount;
+  return `${vhead('주문하기')}
+  ${ci.lack > 0 ? `<p class="warnline">최소주문금액까지 ${won(ci.lack)} 남았어요. 장바구니에서 메뉴를 더 담아 주세요.</p>` : ''}
+  <div class="box"><h3>배달 주소</h3>
+    <div class="row"><b>${esc(d.demoCustomer.address)}</b><button class="tiny" data-act="toast" data-msg="시연용 앱이라 주소는 바꿀 수 없어요">변경</button></div>
+    <input class="fld" id="addrDetail" placeholder="상세주소 (예: 101동 202호) · 선택" value="${esc(co.addrDetail)}" autocomplete="off">
+    <div class="row" style="margin:6px 0 0"><span class="mute">📞 ${esc(maskPhone(d.demoCustomer.phone))}</span><label class="ck" style="margin:0"><input type="checkbox" checked disabled> 안심번호 사용</label></div>
+  </div>
+  <div class="box"><h3>요청사항</h3>
+    <label class="lb" for="ownerReq">가게 사장님께</label>
+    <select class="fld" id="ownerReq">${OWNER_REQ.map(x => `<option value="${esc(x)}"${x === co.ownerReq ? ' selected' : ''}>${esc(x || '요청사항 없음')}</option>`).join('')}</select>
+    <label class="lb" for="riderReq">라이더님께</label>
+    <select class="fld" id="riderReq">${RIDER_REQ.map(x => `<option value="${esc(x)}"${x === co.riderReq ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>
+    <input class="fld" id="memo" placeholder="직접 입력 (최대 40자)" maxlength="40" value="${esc(co.memo)}" autocomplete="off">
+    <label class="ck"><input type="checkbox" id="spoon"${co.noSpoon ? ' checked' : ''}> 일회용 수저·포크는 안 주셔도 돼요</label>
+  </div>
+  <div class="box"><h3>할인 쿠폰 <small>${cps.length}장 사용 가능</small></h3>
+    <select class="fld" id="coupon"><option value="">쿠폰 선택 안 함</option>${cps.map(c => { const ok = ci.itemsTotal >= c.minOrder; return `<option value="${esc(c.id)}"${c.id === co.couponId ? ' selected' : ''}${ok ? '' : ' disabled'}>${esc(c.title)} (-${won(c.amount)}) · ${won(c.minOrder)} 이상${ok ? '' : ' · 금액 부족'}</option>`; }).join('')}</select>
+    ${notGot ? `<p class="legal">아직 받지 않은 쿠폰이 ${notGot}장 있어요. 홈 화면이나 가게 화면에서 먼저 받아야 쓸 수 있어요.</p>` : ''}
+  </div>
+  <div class="box" id="payBox"><h3>결제수단 <small>후불 · 만나서 결제</small></h3>
+    ${d.payments.map(p => `<label class="radio${co.payment === p.id ? ' on' : ''}" data-guide="pay:${esc(p.id)}"><input type="radio" name="pay" value="${esc(p.id)}"${co.payment === p.id ? ' checked' : ''}> ${esc(p.label)}</label>`).join('')}
+    <div class="radio dis">💳 앱에서 바로결제 · 지원하지 않음</div>
+    ${co.tried && !co.payment ? '<p class="err">결제수단을 선택해 주세요</p>' : ''}
+    <p class="legal">음식을 받을 때 라이더님께 직접 결제해요. 상황에 따라 다른 결제수단을 요청받을 수 있어요 (가상 안내).</p>
+  </div>
+  <div class="box"><h3>결제금액</h3>
+    <div class="sum"><span>주문금액</span><span>${won(ci.itemsTotal)}</span></div>
+    <div class="sum"><span>배달팁</span><span>${won(ci.fee)}</span></div>
+    <div class="sum"><span>쿠폰 할인</span><span>${discount ? '-' + won(discount) : '0원'}</span></div>
+    <div class="sum tot"><span>만나서 결제할 금액</span><span>${won(total)}</span></div>
+  </div>
+  <div class="box" id="agreeBox">
+    <label class="ck big" data-guide="agree"><input type="checkbox" id="agree"${co.agree ? ' checked' : ''}> <b>[필수]</b> 주문 내용을 확인했으며 아래 내용에 동의합니다</label>
+    ${co.tried && !co.agree ? '<p class="err">필수 동의에 체크해 주세요</p>' : ''}
+    <p class="legal">· 개인정보 제3자 제공: 주문 가게(${esc(ci.shop.name)}), 배달 대행사(가상)에 주소·안심번호 제공 · 보유기간: 배달 완료 후 6개월 (가상)<br>· 만나서 결제 주문은 가게가 접수한 뒤에는 취소가 어려울 수 있어요 (가상 안내).</p>
+  </div>
+  <div class="fbar"><button class="fbtn" data-act="submit" data-guide="order-submit"${ci.lack > 0 ? ' disabled' : ''}>${won(total)} 만나서 결제로 주문하기</button></div>`;
+}
+
+function orderNo(o) {
+  const d = new Date(o.createdAt);
+  return 'WD' + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + (o.id.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase() || '0000');
+}
+function progHTML(o) {
+  const f = S.data.orderFlow, cur = orderStatus(o, f), i = f.indexOf(cur);
+  const sec = Math.max(0, Math.floor((Date.now() - o.createdAt) / 1000));
+  const shop = shopById(o.shopId);
+  const total = Math.round((f[f.length - 1].afterSec || 0) / 60);
+  return `<div class="o-st"><span class="st ${esc(cur.key)}">${esc(cur.label)}</span> <span class="mute">${esc(STAGE_MSG[cur.key] || '')}</span></div>
+    <div class="prog">${f.map((s, k) => `<span class="stp${k <= i ? ' on' : ''}${k === i ? ' cur' : ''}">${esc(s.label)}</span>`).join('')}</div>
+    <div class="mute small">주문 ${fmtTime(o.createdAt)} · 경과 ${fmtElapsed(sec)}${cur.key !== 'done' && shop ? ` · 도착 예정 ${esc(shop.deliveryMin)}~${esc(shop.deliveryMax)}분` : ''}<br>※ 시연 모드: 실제 배달시간 대신 약 ${total}분 안에 완료돼요.</div>`;
+}
+function vOrder() {
+  const o = getOrders().find(x => x.id === S.param);
+  if (!o) return `${vhead('주문 상세')}<div class="empty">🧾<br>주문을 찾을 수 없어요<br><button class="btn2" data-act="go" data-v="#/orders">주문내역 보기</button></div>`;
+  const shop = shopById(o.shopId), done = isDone(o);
+  const h = o.helper && (o.helper.said || o.helper.note) ? o.helper : null;
+  return `${vhead('주문 상세')}
+  <div class="box">
+    <div class="o-top">${o.source === 'helper' ? '<span class="bdg helper">🤝 도우미 주문</span>' : '<span class="bdg">앱 주문</span>'}<span class="mute">주문번호 ${esc(orderNo(o))}</span></div>
+    <div class="o-shop">${esc(o.shopName)}</div>
+    <div data-prog="${esc(o.id)}">${progHTML(o)}</div>
+    <button class="btn2 next" data-act="next" data-v="${esc(o.id)}" data-next="${esc(o.id)}" data-guide="next-step:${esc(o.id)}"${done ? ' hidden' : ''}>다음 단계로 넘기기 ▶ <small class="mute">(시연용)</small></button>
+    ${h ? `<div class="hnote">🤝 도우미 메모 · ${h.said ? `“${esc(h.said)}”` : ''}${h.said && h.note ? ' → ' : ''}${esc(h.note)}</div>` : ''}
+  </div>
+  <div class="box"><h3>주문 메뉴</h3>
+    ${o.items.map(it => `<div class="sum"><span>${esc(it.name)} × ${it.qty}</span><span>${won(it.price * it.qty)}</span></div>`).join('')}
+    <div class="sum sub"><span>주문금액</span><span>${won(o.itemsTotal)}</span></div>
+    <div class="sum sub"><span>배달팁</span><span>${won(o.deliveryFee)}</span></div>
+    ${o.discount ? `<div class="sum sub"><span>쿠폰 할인</span><span>-${won(o.discount)}</span></div>` : ''}
+    <div class="sum tot"><span>만나서 결제할 금액</span><span>${won(o.total)}</span></div>
+  </div>
+  <div class="box"><h3>배달 정보</h3>
+    <table class="sh-info">
+      <tr><th>결제수단</th><td>${esc(payLabel(o.payment))} (후불)</td></tr>
+      <tr><th>배달 주소</th><td>${esc(o.address)}</td></tr>
+      <tr><th>요청사항</th><td>${esc(o.request || '없음')}</td></tr>
+      <tr><th>주문 시각</th><td>${esc(fmtDate(o.createdAt))}</td></tr>
+    </table>
+  </div>
+  <div class="box btns"><button class="btn2" data-act="reorder" data-v="${esc(o.id)}">같은 메뉴 다시 담기</button><button class="btn2" data-act="shop" data-v="${esc(o.shopId)}"${shop ? '' : ' disabled'}>가게 보기</button></div>`;
+}
+
+function orderCardHTML(o) {
+  const cur = orderStatus(o, S.data.orderFlow), first = o.items[0], more = o.items.length - 1;
+  return `<div class="ocard${o.source === 'helper' ? ' helper' : ''}" data-guide="order:${esc(o.id)}">
+    <button class="ocard-main" data-act="go" data-v="#/order/${esc(encodeURIComponent(o.id))}">
+      <span class="oc-top"><span class="mute">${esc(fmtDate(o.createdAt))}</span><span class="st ${esc(cur.key)}" data-st="${esc(o.id)}">${esc(cur.label)}</span>${o.source === 'helper' ? '<span class="bdg helper">🤝 도우미 주문</span>' : ''}</span>
+      <span class="oc-shop">${esc(o.shopName)} ›</span>
+      <span class="oc-items">${esc(first.name)} ${first.qty}개${more > 0 ? ` 외 ${more}개` : ''}</span>
+      <span class="oc-sum">${won(o.total)} · ${esc(payLabel(o.payment))}</span>
+      ${o.helper && o.helper.note ? `<span class="oc-note">🤝 ${esc(o.helper.note)}</span>` : ''}
+    </button>
+    <div class="oc-btns"><button class="btn2 sm" data-act="next" data-v="${esc(o.id)}" data-next="${esc(o.id)}" data-guide="next-step:${esc(o.id)}"${isDone(o) ? ' hidden' : ''}>다음 단계 ▶ <small class="mute">시연</small></button><button class="btn2 sm" data-act="reorder" data-v="${esc(o.id)}">재주문</button></div>
+  </div>`;
+}
+function vOrders() {
+  const all = getOrders();
+  const list = all.filter(o => S.ordFilter === 'all' || o.source === S.ordFilter);
+  const nApp = all.filter(o => o.source === 'app').length, nHelp = all.length - nApp;
+  const tabs = [['all', `전체 ${all.length}`], ['app', `앱 주문 ${nApp}`], ['helper', `🤝 도우미 주문 ${nHelp}`]];
+  return `<div class="ptitle">주문내역</div>
+  <div class="chips">${tabs.map(([k, t]) => `<button class="chip${S.ordFilter === k ? ' on' : ''}" data-act="ordFilter" data-v="${k}">${t}</button>`).join('')}</div>
+  ${S.badOrders ? `<p class="warnline">형식이 맞지 않는 주문 ${S.badOrders}건은 표시하지 않았어요 (필수: id, createdAt, shopId, items)</p>` : ''}
+  ${list.length ? list.map(orderCardHTML).join('') : `<div class="empty">🧾<br>${S.ordFilter === 'helper' ? '도우미로 주문한 내역이 없어요' : '주문 내역이 없어요'}</div>`}
+  <p class="legal pad">주문 상태는 주문 시각부터 지난 시간으로 계산돼요 (시연용으로 약 ${Math.round((S.data.orderFlow[S.data.orderFlow.length - 1].afterSec || 0) / 60)}분).</p>`;
+}
+
+function vMy() {
+  const d = S.data, all = getOrders(), nHelp = all.filter(o => o.source === 'helper').length;
+  const cps = d.coupons.filter(c => couponState(c) !== 'new');
+  const items = ['주소 관리', '결제수단 관리', '알림 설정', '공지사항', '자주 묻는 질문', '고객센터', '약관 및 정책'];
+  return `<div class="ptitle">마이</div>
+  <div class="box prof"><div class="avatar">🙂</div><div><b>${esc(d.demoCustomer.name)}</b> 님 <span class="bdg">가상 회원</span><br><span class="mute">${esc(maskPhone(d.demoCustomer.phone))} · ${esc(d.demoCustomer.address)}</span></div></div>
+  <div class="mygrid"><button data-act="myCoupons">🎟️<b>${cps.length}</b>쿠폰함</button><button data-act="go" data-v="#/zzim">💗<b>${S.zzim.size}</b>찜</button><button data-act="go" data-v="#/orders">🧾<b>${all.length}</b>주문</button></div>
+  ${S.showMyCoupons ? `<div class="box"><h3>쿠폰함</h3>${cps.length ? cps.map(c => { const s = c.shopId ? shopById(c.shopId) : null; return `<div class="sum"><span>${esc(c.title)} <span class="mute">· ${s ? esc(s.name) : '전체 가게'} · ${won(c.minOrder)} 이상</span></span><span>${couponState(c) === 'used' ? '사용 완료' : '사용 가능'}</span></div>`; }).join('') : '<p class="mute">받은 쿠폰이 없어요. 홈 화면에서 쿠폰을 받아 보세요.</p>'}</div>` : ''}
+  <div class="mylist">${items.map(t => `<button data-act="toast" data-msg="${esc(`시연용 앱이라 '${t}' 화면은 준비 중이에요`)}">${t} <span class="mute">›</span></button>`).join('')}</div>
+  <div class="box"><h3>🧪 시연 도구</h3>
+    <p class="mute">shopData v${esc(d.version)} · 가게 ${d.shops.length}곳 · 메뉴 ${d.menus.length}개 · 주문 ${all.length}건 (앱 ${all.length - nHelp} · 도우미 ${nHelp})</p>
+    <p class="mute">저장소: ${store.ok ? 'localStorage 사용 중 (같은 주소의 도우미와 공유)' : '사용할 수 없음 — 주문이 도우미와 공유되지 않아요'}</p>
+    <button class="btn2 danger" data-act="reset" data-guide="demo-reset" style="margin-top:8px">시연 데이터 초기화</button>
+    <p class="legal">주문 내역(도우미 주문 포함)을 지우고 가게·메뉴 데이터를 처음 상태로 다시 저장해요.</p>
+  </div>
+  ${footerHTML()}`;
+}
+
+function vZzim() {
+  const shops = S.data.shops.filter(s => S.zzim.has(s.id));
+  return `<div class="ptitle">찜</div>${shops.length ? shops.map(shopCardHTML).join('') : '<div class="empty">💗<br>찜한 가게가 없어요<br><small>가게 화면 위쪽의 ♡를 누르면 여기에 모여요</small></div>'}`;
+}
+
+function vSearch() {
+  return `<div class="vhead"><button class="ib back" data-act="back" data-guide="back" aria-label="뒤로">‹</button><input id="q" class="sinput" type="search" placeholder="가게 이름이나 메뉴를 검색하세요" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search" aria-label="검색어"><button class="ib" data-act="clearQ" aria-label="검색어 지우기">✕</button></div><div id="sr"></div>`;
+}
+function renderSearchResults() {
+  const box = $('#sr');
+  if (!box) return;
+  const q = S.q.trim();
+  if (!q) {
+    box.innerHTML = `<div class="sec"><h2>인기 검색어</h2><span class="more">${fmtTime(Date.now())} 기준 (가상)</span></div><ol class="kw">${KEYWORDS.map((k, i) => `<li><button data-act="kw" data-v="${esc(k)}"><b>${i + 1}</b>${esc(k)}</button></li>`).join('')}</ol>`;
+    return;
+  }
+  const lc = q.toLowerCase();
+  const has = t => String(t || '').toLowerCase().includes(lc);
+  const shops = S.data.shops.filter(s => has(s.name) || has((catById(s.categoryId) || {}).name));
+  const menus = S.data.menus.filter(m => has(m.name) || has(m.desc) || (m.tags || []).some(has));
+  box.innerHTML = `<div class="sec"><h2>가게 ${shops.length}</h2></div>${shops.map(shopCardHTML).join('') || '<p class="mute pad">일치하는 가게가 없어요</p>'}
+    <div class="sec"><h2>메뉴 ${menus.length}</h2></div>${menus.map(m => { const s = shopById(m.shopId); return `<button class="srow" data-act="menuGo" data-v="${esc(m.id)}"><span class="se">${menuEmoji(m)}</span><span class="sr-i"><b>${esc(m.name)}</b>${m.soldOut ? ' <span class="bdg">품절</span>' : ''}<br><span class="mute">${esc(s ? s.name : '')}${s ? ` · ${esc(s.deliveryMin)}~${esc(s.deliveryMax)}분` : ''}</span></span><span class="sr-p">${won(m.price)}</span></button>`; }).join('') || '<p class="mute pad">일치하는 메뉴가 없어요</p>'}`;
+}
+
+/* ---------- 12. 그리기·이동 ---------- */
+const VIEWS = { home: vHome, search: vSearch, zzim: vZzim, orders: vOrders, my: vMy, category: vCategory, shop: vShop, cart: vCart, checkout: vCheckout, order: vOrder };
+const NO_NAV = ['shop', 'cart', 'checkout'];
+function tabOf(v) { return { search: 'search', zzim: 'zzim', orders: 'orders', order: 'orders', my: 'my' }[v] || 'home'; }
+function render() {
+  const main = $('#main');
+  main.innerHTML = (VIEWS[S.view] || vHome)();
+  const nav = $('#nav');
+  nav.hidden = NO_NAV.includes(S.view);
+  nav.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tabOf(S.view)));
+  document.body.classList.toggle('has-fbar', !!main.querySelector('.fbar'));
+  if (S.view === 'search') renderSearchResults();
+  tick();
+}
+function renderSheet() {
+  const box = $('#sheet');
+  if (!S.sheet || !menuById(S.sheet.menuId)) { S.sheet = null; box.hidden = true; box.innerHTML = ''; }
+  else { box.innerHTML = sheetHTML(); box.hidden = false; }
+  document.body.classList.toggle('lock', !box.hidden || !$('#modal').hidden);
+}
+function openMenu(id) { if (!menuById(id)) return; S.sheet = { menuId: id, qty: 1, nutOpen: false }; renderSheet(); }
+function closeSheet() { S.sheet = null; renderSheet(); }
+function closeModal() {
+  S.modal = null;
+  const b = $('#modal');
+  b.hidden = true; b.innerHTML = '';
+  document.body.classList.toggle('lock', !$('#sheet').hidden);
+}
+function confirmBox({ title, msg, ok = '확인', cancel = '취소', danger = false, onOk }) {
+  S.modal = { onOk };
+  const b = $('#modal');
+  b.innerHTML = `<div class="modal" role="alertdialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="mbtns"><button data-act="modalCancel">${esc(cancel)}</button><button class="${danger ? 'danger' : 'pri'}" data-act="modalOk">${esc(ok)}</button></div></div>`;
+  b.hidden = false;
+  document.body.classList.add('lock');
+}
+
+function parseHash() {
+  const h = (location.hash || '').replace(/^#\/?/, '');
+  const [a, b] = h.split('/');
+  const id = b ? decodeURIComponent(b) : '';
+  switch (a) {
+    case 'search': case 'zzim': case 'orders': case 'my': case 'cart': case 'checkout': return { view: a };
+    case 'category': return S.idx.cat.has(id) ? { view: 'category', id } : { view: 'home' };
+    case 'shop': return S.idx.shop.has(id) ? { view: 'shop', id } : { view: 'home' };
+    case 'order': return { view: 'order', id };
+    default: return { view: 'home' };
+  }
+}
+function onRoute() {
+  const h = location.hash || '#/';
+  if (h === S.curHash) return;
+  S.curHash = h;
+  closeSheet(); closeModal();
+  const r = parseHash();
+  S.view = r.view; S.param = r.id || null;
+  if (r.view === 'shop' && S.shopId !== r.id) { S.shopId = r.id; S.shopTab = 'menu'; S.noticeOpen = false; }
+  render();
+  window.scrollTo(0, 0);
+  if (r.view === 'search') { const i = $('#q'); if (i) i.focus(); }
+}
+function go(hash, replace) {
+  if ((location.hash || '#/') === hash) { render(); window.scrollTo(0, 0); return; }
+  const depth = (history.state && history.state.wd) || 0;
+  if (replace) history.replaceState({ wd: depth }, '', hash);
+  else history.pushState({ wd: depth + 1 }, '', hash);
+  onRoute();
+}
+function parentHash() {
+  if (S.view === 'shop') { const s = shopById(S.param); return s ? '#/category/' + s.categoryId : '#/'; }
+  if (S.view === 'cart') return S.cart.shopId ? '#/shop/' + S.cart.shopId : '#/';
+  if (S.view === 'checkout') return '#/cart';
+  if (S.view === 'order') return '#/orders';
+  return '#/';
+}
+function back() {
+  if (S.view === 'order') { go('#/orders'); return; }
+  const depth = (history.state && history.state.wd) || 0;
+  if (depth > 0) history.back();
+  else go(parentHash(), true);
+}
+
+/* 1초마다: 주문 상태 글자·진행 막대만 바꿈 (화면 전체를 다시 그리지 않음) */
+function tick() {
+  const orders = getOrders();
+  if (document.querySelector('[data-st],[data-prog],[data-next],[data-live]')) {
+    const map = new Map(orders.map(o => [o.id, o])), f = S.data.orderFlow;
+    document.querySelectorAll('[data-st]').forEach(el => {
+      const o = map.get(el.dataset.st);
+      if (!o) return;
+      const s = orderStatus(o, f);
+      if (el.textContent !== s.label) { el.textContent = s.label; el.className = 'st ' + s.key; }
+    });
+    document.querySelectorAll('[data-prog]').forEach(el => { const o = map.get(el.dataset.prog); if (o) el.innerHTML = progHTML(o); });
+    document.querySelectorAll('[data-next]').forEach(el => { const o = map.get(el.dataset.next); el.hidden = !o || isDone(o); });
+    document.querySelectorAll('[data-live]').forEach(el => { const h = liveBarHTML(orders); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } });
+  }
+  const n = orders.filter(o => !isDone(o)).length, c = $('#navCnt');
+  c.hidden = !n; c.textContent = n;
+}
+function bannerStep() {
+  if (S.view !== 'home' || document.hidden) return;
+  const tr = $('#bnTrack');
+  if (!tr) return;
+  S.bannerIdx = (S.bannerIdx + 1) % BANNERS.length;
+  tr.style.transform = `translateX(-${S.bannerIdx * 100}%)`;
+  const n = $('#bnNum');
+  if (n) n.textContent = `${S.bannerIdx + 1} / ${BANNERS.length} 전체보기`;
+}
+
+/* ---------- 13. 동작 ---------- */
+function markCoupons(sel) {
+  document.querySelectorAll(sel).forEach(b => { if (!b.disabled) { b.classList.add('got'); b.disabled = true; b.textContent = '받음 ✓'; } });
+}
+function addToCart() {
+  const m = menuById(S.sheet.menuId), qty = S.sheet.qty;
+  if (!m) return;
+  if (m.soldOut) { toast('품절된 메뉴예요'); return; }
+  const put = () => {
+    if (S.cart.shopId !== m.shopId) S.cart = { shopId: m.shopId, items: [] };
+    const it = S.cart.items.find(x => x.menuId === m.id);
+    if (it) it.qty = Math.min(30, it.qty + qty); else S.cart.items.push({ menuId: m.id, qty });
+    closeSheet();
+    toast('장바구니에 담았어요');
+    render();
+  };
+  const ci = cartInfo();
+  if (ci.shop && ci.shop.id !== m.shopId && ci.lines.length) {
+    confirmBox({ title: '장바구니에는 같은 가게의 메뉴만 담을 수 있어요', msg: `선택한 메뉴를 담으면 이전에 담은 '${ci.shop.name}'의 메뉴가 삭제돼요.`, ok: '담기', onOk: put });
+    return;
+  }
+  put();
+}
+function buildRequest() {
+  const co = S.co, parts = [];
+  if (co.ownerReq) parts.push('사장님께: ' + co.ownerReq);
+  if (co.riderReq) parts.push('라이더님께: ' + co.riderReq);
+  if (co.noSpoon) parts.push('수저·포크 빼 주세요');
+  if (co.memo.trim()) parts.push(co.memo.trim());
+  return parts.join(' / ');
+}
+function placeOrder() {
+  const ci = cartInfo(), co = S.co;
+  if (!ci.shop || !ci.lines.length) { toast('장바구니가 비어 있어요'); return; }
+  if (ci.lack > 0) { toast(`최소주문금액까지 ${won(ci.lack)} 남았어요`); return; }
+  const pay = S.data.payments.find(p => p.id === co.payment);
+  if (!pay || !co.agree) {
+    co.tried = true;
+    render();
+    toast(!pay ? '결제수단을 선택해 주세요' : '필수 동의에 체크해 주세요');
+    scrollToEl(!pay ? '#payBox' : '#agreeBox');
+    return;
+  }
+  const c = currentCoupon(ci);
+  const discount = c ? Math.min(c.amount, ci.itemsTotal) : 0;
+  const order = {
+    id: 'o-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+    createdAt: Date.now(),
+    shopId: ci.shop.id,
+    items: ci.lines.map(l => ({ menuId: l.m.id, name: l.m.name, price: l.m.price, qty: l.qty })),
+    source: 'app',
+    shopName: ci.shop.name,
+    itemsTotal: ci.itemsTotal, deliveryFee: ci.fee, discount, total: ci.itemsTotal + ci.fee - discount,
+    couponId: c ? c.id : null,
+    payment: pay.id,
+    address: S.data.demoCustomer.address + (co.addrDetail.trim() ? ' ' + co.addrDetail.trim() : ''),
+    request: buildRequest(),
+    skipSec: 0
+  };
+  if (!addOrder(order)) return;
+  knownIds.add(order.id);
+  if (c) S.usedCoupons.add(c.id);
+  S.cart = { shopId: null, items: [] };
+  S.co = freshCheckout();
+  go('#/order/' + encodeURIComponent(order.id), true);
+  toast('주문이 접수되었어요');
+}
+function reorder(id) {
+  const o = getOrders().find(x => x.id === id);
+  if (!o) return;
+  const shop = shopById(o.shopId);
+  if (!shop) { toast('가게 정보를 찾을 수 없어요'); return; }
+  const items = o.items.filter(it => { const m = menuById(it.menuId); return m && m.shopId === shop.id && !m.soldOut; }).map(it => ({ menuId: it.menuId, qty: Math.min(30, it.qty) }));
+  if (!items.length) { toast('다시 담을 수 있는 메뉴가 없어요'); return; }
+  const put = () => { S.cart = { shopId: shop.id, items }; toast('장바구니에 다시 담았어요'); go('#/cart'); };
+  if (S.cart.items.length && S.cart.shopId !== shop.id) confirmBox({ title: '장바구니를 바꿀까요?', msg: '장바구니에 담긴 다른 가게의 메뉴가 삭제돼요.', ok: '바꾸기', onOk: put });
+  else put();
+}
+function resetDemo() {
+  confirmBox({
+    title: '시연 데이터를 초기화할까요?',
+    msg: '주문 내역(도우미 주문 포함)이 모두 지워지고, 가게·메뉴 데이터를 처음 상태로 다시 저장해요. 되돌릴 수 없어요.',
+    ok: '초기화', danger: true,
+    onOk: () => {
+      store.remove(KEY_ORDERS); store.remove(KEY_BROKEN);
+      store.set(KEY_SHOP, JSON.stringify(seedData()));
+      setData(loadShopData());
+      S.cart = { shopId: null, items: [] };
+      S.received.clear(); S.usedCoupons.clear(); S.zzim.clear();
+      S.co = freshCheckout();
+      knownIds = new Set();
+      toast('시연 데이터를 초기화했어요');
+      render();
+    }
+  });
+}
+
+const ACT = {
+  go: v => go(v),
+  back: () => back(),
+  tab: v => go(v === 'home' ? '#/' : '#/' + v),
+  cat: v => go('#/category/' + v),
+  catTab: v => go('#/category/' + v, true),
+  shop: v => go('#/shop/' + v),
+  menu: v => openMenu(v),
+  menuGo: v => { const m = menuById(v); if (!m) return; go('#/shop/' + m.shopId); openMenu(v); },
+  qty: v => { if (!S.sheet) return; S.sheet.qty = Math.min(30, Math.max(1, S.sheet.qty + Number(v))); renderSheet(); },
+  addCart: () => addToCart(),
+  closeSheet: () => closeSheet(),
+  cartQty: v => { const [id, dd] = v.split('|'); const it = S.cart.items.find(x => x.menuId === id); if (!it) return; it.qty = Math.min(30, Math.max(1, it.qty + Number(dd))); render(); },
+  cartDel: v => { S.cart.items = S.cart.items.filter(x => x.menuId !== v); if (!S.cart.items.length) S.cart.shopId = null; render(); },
+  cpGet: v => {
+    if (!S.data.coupons.some(c => c.id === v) || S.received.has(v)) return;
+    S.received.add(v);
+    markCoupons(`[data-act="cpGet"][data-v="${CSS.escape(v)}"]`);
+    toast('쿠폰을 받았어요. 주문할 때 골라서 쓸 수 있어요');
+  },
+  cpAll: () => {
+    const n = S.data.coupons.filter(c => !S.received.has(c.id)).length;
+    S.data.coupons.forEach(c => S.received.add(c.id));
+    markCoupons('[data-act="cpGet"]');
+    toast(n ? `쿠폰 ${n}장을 받았어요` : '이미 모든 쿠폰을 받았어요');
+  },
+  banner: v => { const b = BANNERS[Number(v)]; if (!b) return; if (b.act) ACT[b.act](); else if (b.go) go(b.go); else toast(b.msg); },
+  sort: v => { S.sort = v; render(); },
+  fCoupon: () => { S.fCoupon = !S.fCoupon; render(); },
+  shopTab: v => { S.shopTab = v; render(); },
+  secJump: v => { const el = document.getElementById(v); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' }); },
+  notice: () => { S.noticeOpen = !S.noticeOpen; render(); },
+  zzim: v => { if (S.zzim.has(v)) { S.zzim.delete(v); toast('찜을 해제했어요'); } else { S.zzim.add(v); toast('찜한 가게에 담았어요'); } render(); },
+  submit: () => placeOrder(),
+  next: v => skipToNext(v),
+  reorder: v => reorder(v),
+  ordFilter: v => { S.ordFilter = v; render(); },
+  myCoupons: () => { S.showMyCoupons = !S.showMyCoupons; render(); },
+  reset: () => resetDemo(),
+  kw: v => { S.q = v; const i = $('#q'); if (i) i.value = v; renderSearchResults(); },
+  clearQ: () => { S.q = ''; const i = $('#q'); if (i) { i.value = ''; i.focus(); } renderSearchResults(); },
+  toast: (v, el) => toast(el.dataset.msg || ''),
+  modalOk: () => { const f = S.modal && S.modal.onOk; closeModal(); if (f) f(); },
+  modalCancel: () => closeModal()
+};
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'sheet') { closeSheet(); return; }
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) { e.preventDefault(); fn(el.dataset.v, el, e); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; renderSearchResults(); }
+  else if (t.id === 'addrDetail') S.co.addrDetail = t.value;
+  else if (t.id === 'memo') S.co.memo = t.value;
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'ownerReq') S.co.ownerReq = t.value;
+  else if (t.id === 'riderReq') S.co.riderReq = t.value;
+  else if (t.id === 'spoon') S.co.noSpoon = t.checked;
+  else if (t.id === 'coupon') { S.co.couponId = t.value; render(); }
+  else if (t.name === 'pay') { S.co.payment = t.value; render(); }
+  else if (t.id === 'agree') { S.co.agree = t.checked; if (S.co.tried) render(); }
+});
+document.addEventListener('toggle', e => {
+  if (S.sheet && e.target.matches && e.target.matches('details.nut')) S.sheet.nutOpen = e.target.open;
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#modal').hidden) closeModal(); else if (!$('#sheet').hidden) closeSheet();
+});
+window.addEventListener('popstate', onRoute);
+window.addEventListener('hashchange', onRoute);
+
+/* 다른 탭·iframe(도우미)에서 localStorage가 바뀌면 바로 반영 */
+window.addEventListener('storage', e => {
+  if (e.storageArea && e.storageArea !== localStorage) return;
+  if (e.key === KEY_SHOP || e.key === null) setData(loadShopData());
+  if (e.key !== KEY_ORDERS && e.key !== KEY_SHOP && e.key !== null) return;
+  const list = getOrders();
+  const fresh = list.filter(o => !knownIds.has(o.id) && o.source === 'helper');
+  list.forEach(o => knownIds.add(o.id));
+  if (fresh.length) toast(`🤝 도우미 주문이 들어왔어요 · ${fresh[0].shopName}`);
+  if (['home', 'orders', 'order', 'my', 'zzim'].includes(S.view)) render(); else tick();
+});
+
+/* ---------- 14. 시작 ---------- */
+function init() {
+  setData(loadShopData());
+  S.co = freshCheckout();
+  if (!store.ok) {
+    const w = $('#warn');
+    w.hidden = false;
+    w.textContent = '⚠️ 이 브라우저에서는 저장소(localStorage)를 쓸 수 없어요. 주문이 도우미와 공유되지 않고, 새로고침하면 사라져요.';
+  }
+  getOrders().forEach(o => knownIds.add(o.id));
+  const st = history.state && typeof history.state.wd === 'number' ? history.state : { wd: 0 };
+  history.replaceState(st, '', location.hash || '#/');
+  onRoute();
+  setInterval(tick, 1000);
+  setInterval(bannerStep, 3500);
+}
+init();
+</script>
+</body>
+</html>
